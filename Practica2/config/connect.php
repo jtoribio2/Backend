@@ -1,6 +1,10 @@
 
 <?php
-// Configuració de la connexió a la base de dades
+/**
+ * Configuració de la connexió a MySQL mitjançant PDO.
+ */
+
+// Dades de connexió
 $host = "localhost";
 $database = "pr2_jtp";
 $username = "root";
@@ -23,13 +27,10 @@ try {
     );
 
 } catch (PDOException $e) {
+
     // Registrem l'error sense exposar detalls interns
     error_log("Error de connexió a la base de dades: " . $e->getMessage());
 
-    // Mostrem un missatge genèric
-    throw new RuntimeException(
-        "No s'ha pogut connectar amb la base de dades.",
-        0,
-        $e
-    );
+    // Aturem l'execució si falla la connexió
+    die("No s'ha pogut connectar amb la base de dades.");
 }

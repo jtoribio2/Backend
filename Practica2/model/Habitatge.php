@@ -130,4 +130,40 @@ class Habitatge
 
         return $consulta->fetchAll();
     }
+
+
+    /**
+     * Retorna el nombre total d'habitatges registrats.
+     */
+    public function comptarTots(): int
+    {
+        $sql = "SELECT COUNT(*) FROM habitatges";
+
+        $consulta = $this->conexion->prepare($sql);
+        $consulta->execute();
+
+        return (int) $consulta->fetchColumn();
+    }
+
+    /**
+     * Retorna els habitatges corresponents a una pàgina.
+     */
+    public function consultarPaginats(
+        int $limit,
+        int $offset
+    ): array {
+        $sql = "SELECT *
+                FROM habitatges
+                ORDER BY id DESC
+                LIMIT :limit OFFSET :offset";
+
+        $consulta = $this->conexion->prepare($sql);
+
+        $consulta->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $consulta->bindValue(':offset', $offset, PDO::PARAM_INT);
+
+        $consulta->execute();
+
+        return $consulta->fetchAll();
+    }
 }

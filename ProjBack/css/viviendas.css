@@ -1,4 +1,3 @@
-
 /* =========================================================
    HABITATE - PÁGINA DE VIVIENDAS
    ========================================================= */
@@ -518,6 +517,154 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
     .property-card:hover {
+        transform: none;
+    }
+}
+
+
+/* =========================================================
+   16. PAGINACIÓN
+   ========================================================= */
+
+.pagination-size {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin: 1.5rem 0;
+    color: #203B3B;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.pagination-size select {
+    min-height: 42px;
+    padding: 0.5rem 2rem 0.5rem 0.85rem;
+    border: 1px solid #203B3B;
+    border-radius: 6px;
+    background-color: #FFFFFF;
+    color: #203B3B;
+    font: inherit;
+    cursor: pointer;
+}
+
+.pagination-size select:hover {
+    border-color: #C49A55;
+}
+
+.pagination-size select:focus-visible {
+    outline: 3px solid #C49A55;
+    outline-offset: 3px;
+}
+
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    padding: 2.5rem 1rem;
+}
+
+.pagination-link,
+.pagination-disabled {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-width: 125px;
+    min-height: 46px;
+    padding: 0.75rem 1.4rem;
+    border: 1px solid #203B3B;
+    border-radius: 6px;
+    background-color: #203B3B;
+    color: #F8F7F4 !important;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none !important;
+    transition: background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.pagination-link:hover {
+    background-color: #315858;
+    border-color: #C49A55;
+    color: #FFFFFF !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(32, 59, 59, 0.15);
+}
+
+.pagination-link:active {
+    transform: translateY(0);
+}
+
+.pagination-link:focus-visible {
+    outline: 3px solid #C49A55;
+    outline-offset: 4px;
+}
+
+.pagination-disabled {
+    background-color: #E8E6DF;
+    border-color: #D5D2C9;
+    color: #77766F !important;
+    cursor: not-allowed;
+    opacity: 0.8;
+}
+
+.pagination-info {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: #203B3B;
+    font-size: 1rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.pagination-current {
+    color: #A16D0D;
+    font-weight: 700;
+}
+
+/* RESPONSIVE PAGINACIÓN */
+@media (max-width: 480px) {
+    .pagination {
+        gap: 0.75rem;
+        padding: 2rem 0.5rem;
+    }
+
+    .pagination-link,
+    .pagination-disabled {
+        min-width: 105px;
+        min-height: 42px;
+        padding: 0.65rem 0.9rem;
+        font-size: 0.85rem;
+    }
+
+    .pagination-info {
+        width: 100%;
+        order: -1;
+        justify-content: center;
+        font-size: 0.95rem;
+    }
+
+    .pagination-size {
+        font-size: 0.9rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .pagination-link,
+    .pagination-disabled {
+        transition: none;
+    }
+
+    .pagination-link:hover {
         transform: none;
     }
 }

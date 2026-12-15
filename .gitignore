@@ -1,0 +1,16 @@
+
+# Variables d'entorn i secrets
+.env
+.env.*
+!.env.example
+
+# Dependències de Composer
+/vendor/
+
+# Fitxers temporals i logs
+*.log
+*.tmp
+
+# Fitxers del sistema
+.DS_Store
+Thumbs.db

@@ -1,0 +1,115 @@
+
+<?php
+/**
+ * Component: targeta individual d'un habitatge.
+ *
+ * Variables rebudes:
+ * @var array $vivienda
+ * @var array|null $usuariAutenticat
+ * @var bool $esAdmin
+ */
+
+$dniActual = $usuariAutenticat['dni'] ?? null;
+
+$esPropietari = $dniActual !== null
+    && strtoupper(trim($dniActual)) === strtoupper(trim($vivienda['dni_propietari']));
+
+$potGestionar = $esAdmin || $esPropietari;
+?>
+
+<article
+    class="property-card"
+    tabindex="0"
+    aria-label="Vivienda: <?= htmlspecialchars($vivienda['direccion'], ENT_QUOTES, 'UTF-8') ?>"
+    data-search="<?= htmlspecialchars(
+        $vivienda['direccion'] . ' ' .
+        $vivienda['descripcio'] . ' ' .
+        $vivienda['dni_propietari'],
+        ENT_QUOTES,
+        'UTF-8'
+    ) ?>">
+
+    <div class="property-image" role="img"
+        aria-label="Imagen de la vivienda no disponible en esta demostración">
+
+        <span class="property-reference">
+            REF. #<?= str_pad($vivienda['id'], 3, '0', STR_PAD_LEFT) ?>
+        </span>
+
+        <span class="property-status">
+            Disponible
+        </span>
+
+        <div class="image-placeholder" aria-hidden="true">
+            <svg viewBox="0 0 64 64">
+                <path d="M8 29 L32 9 L56 29"></path>
+                <path d="M14 26 V55 H50 V26"></path>
+                <path d="M26 55 V38 H38 V55"></path>
+                <path d="M22 29 H25"></path>
+                <path d="M39 29 H42"></path>
+            </svg>
+
+            <span>Imagen no disponible</span>
+        </div>
+
+    </div>
+
+    <div class="property-content">
+
+        <p class="property-location-label">Dirección</p>
+
+        <h3 class="property-address">
+            <?= htmlspecialchars($vivienda['direccion'], ENT_QUOTES, 'UTF-8') ?>
+        </h3>
+
+        <p class="property-description-label">Descripción</p>
+
+        <p class="property-description">
+            <?= htmlspecialchars($vivienda['descripcio'], ENT_QUOTES, 'UTF-8') ?>
+        </p>
+
+        <div class="property-price">
+            <span class="price-label">Precio de venta</span>
+
+            <span class="price-value">
+                <?= number_format($vivienda['preu'], 0, ',', '.') ?> €
+            </span>
+        </div>
+
+        <div class="property-owner">
+            <span class="owner-label">DNI propietario</span>
+
+            <span class="owner-value">
+                <?= htmlspecialchars($vivienda['dni_propietari'], ENT_QUOTES, 'UTF-8') ?>
+            </span>
+        </div>
+
+        <?php if ($potGestionar): ?>
+
+            <div class="property-actions">
+
+                <form
+                    method="POST"
+                    action="viviendas.php"
+                    onsubmit="return confirm('¿Estás seguro de que quieres eliminar esta vivienda?');">
+
+                    <input type="hidden" name="accion" value="eliminar">
+
+                    <input
+                        type="hidden"
+                        name="id"
+                        value="<?= (int) $vivienda['id'] ?>">
+
+                    <button type="submit" class="delete-button">
+                        Eliminar
+                    </button>
+
+                </form>
+
+            </div>
+
+        <?php endif; ?>
+
+    </div>
+
+</article>
