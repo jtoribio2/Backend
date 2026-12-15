@@ -202,11 +202,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         );
 
         if (empty($errorsAuth)) {
-            header('Location: login.php?registre=correcte');
+            header('Location: /practiques/bakend/nf1/00Continguts/ProjBack/login.php?registre=correcte');
             exit;
         }
 
-    // Inici de sessió
+        // Inici de sessió
     } elseif ($accio === 'iniciar_sessio') {
 
         $email = trim($_POST['email'] ?? '');
@@ -221,11 +221,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
 
             $errorsAuth[] = 'El correu electrònic no és vàlid.';
-
         } elseif ($password === '') {
 
             $errorsAuth[] = 'La contrasenya és obligatòria.';
-
         } else {
 
             $loginCorrecte = iniciarSessio(
@@ -236,19 +234,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             );
 
             if ($loginCorrecte) {
-                header('Location: viviendas.php');
+                header('Location: /practiques/bakend/nf1/00Continguts/ProjBack/viviendas.php');
                 exit;
             }
 
             $errorsAuth[] = 'El correu electrònic o la contrasenya són incorrectes.';
         }
 
-    // Tancament de sessió
+        // Tancament de sessió
     } elseif ($accio === 'tancar_sessio') {
 
         tancarSessio();
 
-        header('Location: viviendas.php');
+        header('Location: /practiques/bakend/nf1/00Continguts/ProjBack/viviendas.php');
         exit;
     }
 }

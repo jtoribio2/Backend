@@ -27,16 +27,7 @@
 
     </button>
 
-    <!-- MENÚ -->
-    <button
-        type="button"
-        class="flex flex-col gap-1.5 rounded-md p-2 px-8 transition-colors hover:bg-[#203B3B]/10"
-        aria-label="Abrir menú de navegación">
-
-        <span class="h-1 w-10 bg-[#252525]" aria-hidden="true"></span>
-        <span class="h-1 w-10 bg-[#252525]" aria-hidden="true"></span>
-        <span class="h-1 w-10 bg-[#252525]" aria-hidden="true"></span>
-
-    </button>
+    <!-- MENÚ DESPLEGABLE DEL COMPTE -->
+    <?php require __DIR__ . '/menu-dropdown.php'; ?>
 
 </header>

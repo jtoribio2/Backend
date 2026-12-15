@@ -1,5 +1,6 @@
 
 <?php
+
 /**
  * Vista principal del catàleg d'habitatges HABITATE.
  *
@@ -10,8 +11,6 @@
  * @var int $totalPagines
  * @var int $habitatgesPerPagina
  * @var bool $potCrear
- * @var array $errorsVivienda
- * @var array $datosVivienda
  */
 ?>
 
@@ -31,8 +30,6 @@
     <link rel="stylesheet" href="./css/output.css">
     <link rel="stylesheet" href="./css/global.css">
     <link rel="stylesheet" href="./css/viviendas.css">
-
-    
 </head>
 
 <body class="min-h-screen bg-[#F8F7F4] text-[#252525]">
@@ -67,10 +64,9 @@
                     Descubre nuestra selección de viviendas y encuentra tu próximo hogar.
                 </p>
 
-            </section>
+                <?php require __DIR__ . '/viviendas/components/add-property.php'; ?>
 
-            <!-- FORMULARIO DE CREACIÓN -->
-            <?php require __DIR__ . '/viviendas/components/property-form.php'; ?>
+            </section>
 
             <!-- BUSCADOR Y CONTADOR -->
             <?php require __DIR__ . '/viviendas/components/search.php'; ?>
@@ -121,8 +117,12 @@
 
     </div>
 
+    <!-- JAVASCRIPT DEL MENÚ -->
+    <script src="./js/viviendas/menu-dropdown.js" defer></script>
+
     <!-- BUSCADOR DINÁMICO -->
     <script src="./js/viviendas/search.js" defer></script>
 
 </body>
+
 </html>

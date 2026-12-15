@@ -668,3 +668,510 @@ body {
         transform: none;
     }
 }
+
+/* ========================================
+   ACCIONES DE LAS TARJETAS
+======================================== */
+
+.property-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid #e8e6e1;
+}
+
+.property-actions form {
+    flex: 1;
+    margin: 0;
+}
+
+.property-actions button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: 100%;
+    min-height: 46px;
+    padding: 12px 18px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.property-actions button svg {
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* EDITAR */
+
+.edit-button {
+    background-color: #203B3B;
+}
+
+.edit-button:hover {
+    background-color: #315454;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(32, 59, 59, 0.18);
+}
+
+/* ELIMINAR */
+
+.delete-button {
+    background-color: #A33B32;
+}
+
+.delete-button:hover {
+    background-color: #842D26;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(163, 59, 50, 0.18);
+}
+
+/* ACCESIBILIDAD */
+
+.property-actions button:focus-visible {
+    outline: 3px solid #C49A55;
+    outline-offset: 3px;
+}
+
+.property-actions button:active {
+    transform: translateY(0);
+}
+
+/* MÓVILES */
+
+@media (max-width: 480px) {
+    .property-actions {
+        flex-direction: column;
+    }
+}
+
+/* =========================================
+   PÁGINA DE CREACIÓN Y EDICIÓN
+========================================= */
+
+.property-form-page {
+    width: 100%;
+    max-width: 900px;
+    margin: 55px auto 80px;
+    padding: 0 24px;
+}
+
+.property-form-card {
+    padding: 45px 55px;
+    background: #ffffff;
+    border: 1px solid #e8e5de;
+    border-radius: 18px;
+    box-shadow: 0 12px 40px rgba(32, 59, 59, 0.07);
+}
+
+/* CABECERA */
+
+.property-form-heading {
+    text-align: center;
+    margin-bottom: 38px;
+}
+
+.property-form-eyebrow {
+    display: block;
+    margin-bottom: 22px;
+    color: #a17b32;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 3px;
+}
+
+.property-form-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 18px;
+    background: #203b3b;
+    border-radius: 50%;
+}
+
+.property-form-icon svg {
+    width: 30px;
+    height: 30px;
+    fill: none;
+    stroke: #d7b46a;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.property-form-heading h1 {
+    margin: 0;
+    color: #203b3b;
+    font-size: clamp(26px, 4vw, 36px);
+    font-weight: 700;
+    font-style: italic;
+}
+
+.property-form-decoration {
+    width: 65px;
+    height: 4px;
+    margin: 18px auto;
+    background: #d7b46a;
+    border-radius: 5px;
+}
+
+.property-form-heading p {
+    margin: 0;
+    color: #77736b;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+/* CAMPOS */
+
+.property-form-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+.property-form .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.property-form .form-group label {
+    color: #203b3b;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.property-form .form-group label span {
+    color: #a33b32;
+}
+
+.property-form .form-group input,
+.property-form .form-group textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 15px 17px;
+    color: #252525;
+    background: #faf9f6;
+    border: 1px solid #dedbd3;
+    border-radius: 9px;
+    outline: none;
+    font-family: inherit;
+    font-size: 14px;
+    transition: border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        background 0.2s ease;
+}
+
+.property-form .form-group input {
+    min-height: 52px;
+}
+
+.property-form .form-group textarea {
+    min-height: 140px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.property-form .form-group input::placeholder,
+.property-form .form-group textarea::placeholder {
+    color: #aaa69d;
+}
+
+.property-form .form-group input:focus,
+.property-form .form-group textarea:focus {
+    background: #ffffff;
+    border-color: #203b3b;
+    box-shadow: 0 0 0 3px rgba(32, 59, 59, 0.10);
+}
+
+/* PRECIO */
+
+.property-price-input {
+    position: relative;
+}
+
+.property-price-input input {
+    padding-right: 50px !important;
+}
+
+.property-price-input span {
+    position: absolute;
+    top: 50%;
+    right: 18px;
+    transform: translateY(-50%);
+    color: #203b3b;
+    font-weight: 700;
+}
+
+/* BOTONES */
+
+.property-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 14px;
+    margin-top: 35px;
+    padding-top: 25px;
+    border-top: 1px solid #eae8e2;
+}
+
+.property-form-cancel,
+.property-form-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 48px;
+    padding: 0 23px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.property-form-cancel {
+    color: #203b3b;
+    background: #ffffff;
+    border: 1px solid #c9c8c0;
+}
+
+.property-form-cancel:hover {
+    background: #f3f1eb;
+    border-color: #203b3b;
+}
+
+.property-form-submit {
+    color: #ffffff;
+    background: #203b3b;
+    border: 1px solid #203b3b;
+}
+
+.property-form-submit:hover {
+    background: #315454;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 14px rgba(32, 59, 59, 0.18);
+}
+
+.property-form-submit svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.property-form-cancel:focus-visible,
+.property-form-submit:focus-visible {
+    outline: 3px solid #d7b46a;
+    outline-offset: 3px;
+}
+
+/* ERRORES */
+
+.property-form-card .form-errors {
+    margin-bottom: 25px;
+    padding: 15px 20px;
+    color: #842d26;
+    background: #fff3f1;
+    border: 1px solid #edc7c2;
+    border-radius: 9px;
+}
+
+.property-form-card .form-errors ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+    .property-form-page {
+        margin: 25px auto 50px;
+        padding: 0 15px;
+    }
+
+    .property-form-card {
+        padding: 30px 22px;
+        border-radius: 13px;
+    }
+
+    .property-form-heading {
+        margin-bottom: 30px;
+    }
+
+    .property-form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .property-form-cancel,
+    .property-form-submit {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+
+/* =========================================
+   COMPONENTE: AÑADIR VIVIENDA
+========================================= */
+
+.add-property-container {
+    display: flex;
+    justify-content: center;
+    margin: 30px auto 45px;
+}
+
+.add-property-card {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    width: 100%;
+    max-width: 470px;
+    min-height: 92px;
+    box-sizing: border-box;
+    padding: 18px 22px;
+    color: #ffffff;
+    background: #203b3b;
+    border: 1px solid #203b3b;
+    border-radius: 12px;
+    text-decoration: none;
+    box-shadow: 0 7px 20px rgba(32, 59, 59, 0.10);
+    transition: transform 0.25s ease,
+        background 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.add-property-card:hover {
+    background: #294949;
+    transform: translateY(-3px);
+    box-shadow: 0 12px 25px rgba(32, 59, 59, 0.17);
+}
+
+/* ICONA */
+
+.add-property-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 52px;
+    height: 52px;
+    background: rgba(215, 180, 106, 0.13);
+    border: 1px solid rgba(215, 180, 106, 0.45);
+    border-radius: 10px;
+}
+
+.add-property-icon svg {
+    width: 26px;
+    height: 26px;
+    fill: none;
+    stroke: #d7b46a;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* TEXT */
+
+.add-property-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.add-property-title {
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.add-property-description {
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* FLETXA */
+
+.add-property-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    color: #d7b46a;
+    border: 1px solid rgba(215, 180, 106, 0.35);
+    border-radius: 50%;
+    transition: transform 0.25s ease;
+}
+
+.add-property-arrow svg {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.add-property-card:hover .add-property-arrow {
+    transform: translateX(4px);
+}
+
+/* ACCESSIBILITAT */
+
+.add-property-card:focus-visible {
+    outline: 3px solid #d7b46a;
+    outline-offset: 4px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 480px) {
+    .add-property-container {
+        margin: 25px auto 35px;
+        padding: 0 5px;
+    }
+
+    .add-property-card {
+        gap: 12px;
+        padding: 15px;
+    }
+
+    .add-property-icon {
+        width: 45px;
+        height: 45px;
+    }
+
+    .add-property-title {
+        font-size: 14px;
+    }
+
+    .add-property-description {
+        font-size: 11px;
+    }
+}
