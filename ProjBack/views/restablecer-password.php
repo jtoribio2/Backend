@@ -3,6 +3,12 @@
 
 /**
  * Vista para establecer una nueva contraseña.
+ *
+ * Variables proporcionadas por RestablecerPasswordController.php:
+ *
+ * @var string|null $mensaje
+ * @var bool $tokenValido
+ * @var string $token
  */
 
 ?>
