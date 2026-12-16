@@ -1,0 +1,58 @@
+
+# ==================================================
+# HABITATE - CONFIGURACIÓN APACHE
+# ==================================================
+
+# --------------------------------------------------
+# 1. DESACTIVAR EL LISTADO DE DIRECTORIOS
+# --------------------------------------------------
+
+Options -Indexes
+
+# --------------------------------------------------
+# 2. CAMBIAR EL ARCHIVO DE ARRANQUE
+# --------------------------------------------------
+
+DirectoryIndex viviendas.php
+
+# --------------------------------------------------
+# 3. PROTEGER ARCHIVOS SENSIBLES
+# --------------------------------------------------
+
+<FilesMatch "^(\.env|\.env\.example|composer\.(json|lock))$">
+    Require all denied
+</FilesMatch>
+
+# --------------------------------------------------
+# 4. EVITAR ACCESO DIRECTO A ARCHIVOS DE CONFIGURACIÓN
+# --------------------------------------------------
+
+<FilesMatch "^(connect|jwt|auth|mailer|captcha|app)\.php$">
+    Require all denied
+</FilesMatch>
+
+# --------------------------------------------------
+# 5. PÁGINAS DE ERROR PERSONALIZADAS
+# --------------------------------------------------
+
+ErrorDocument 403 /practiques/bakend/nf1/00Continguts/ProjBack/errors/403.php
+
+# --------------------------------------------------
+# 5. PÁGINAS DE ERROR PERSONALIZADAS
+# --------------------------------------------------
+
+ErrorDocument 403 /practiques/bakend/nf1/00Continguts/ProjBack/errors/403.php
+
+ErrorDocument 404 /practiques/bakend/nf1/00Continguts/ProjBack/errors/404.php
+
+
+# --------------------------------------------------
+# 7. PROTECCIÓN CONTRA HOTLINKING
+# --------------------------------------------------
+
+RewriteEngine On
+
+# Bloquear imágenes solicitadas desde otros dominios.
+RewriteCond %{HTTP_REFERER} !^$
+RewriteCond %{HTTP_REFERER} !^https?://localhost(:[0-9]+)?/ [NC]
+RewriteRule \.(jpg|jpeg|png|gif|webp|svg)$ - [F,NC]
