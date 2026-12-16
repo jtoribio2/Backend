@@ -2,21 +2,21 @@
 <?php
 
 /**
- * Controlador d'habitatges.
+ * Controlador de viviendas.
  *
- * Gestiona les operacions CRUD, la paginació
- * i els permisos dels usuaris de HABITATE.
+ * Gestiona las operaciones CRUD, la paginación
+ * y los permisos de los usuarios de HABITATE.
  */
 
-// Incloem la connexió, el model i l'autenticació.
+// Incluimos la conexión, el modelo y la autenticación.
 require_once __DIR__ . '/../config/connect.php';
 require_once __DIR__ . '/../model/Habitatge.php';
 require_once __DIR__ . '/../config/auth.php';
 
-// Creem el model.
+// Creamos el modelo.
 $model = new Habitatge($conexion);
 
-// Recuperem les dades de l'usuari autenticat.
+// Recuperamos los datos del usuario autenticado.
 $rolUsuari = is_array($usuariAutenticat ?? null)
     ? ($usuariAutenticat['rol'] ?? null)
     : null;
@@ -25,13 +25,13 @@ $dniUsuari = is_array($usuariAutenticat ?? null)
     ? ($usuariAutenticat['dni'] ?? null)
     : null;
 
-// Comprovem els permisos.
+// Comprobamos los permisos.
 $estaAutenticat = $rolUsuari !== null;
 $esAdmin = $rolUsuari === 'ADMIN';
 $esUsuari = $rolUsuari === 'USER';
 $potCrear = $esAdmin || $esUsuari;
 
-// Variables per a les vistes.
+// Variables para las vistas.
 $errorsVivienda = [];
 
 $datosVivienda = [
@@ -44,39 +44,39 @@ $mostrarFormulario = $potCrear;
 $mostrarVistaFormulario = false;
 
 /**
- * GESTIONAR OPERACIONS POST.
+ * GESTIONAR OPERACIONES POST.
  */
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $accio = $_POST['accion'] ?? '';
 
-    // Crear i modificar utilitzen la vista independent.
+    // Crear y modificar utilizan la vista independiente.
     if (in_array($accio, ['crear', 'modificar'], true)) {
         $mostrarVistaFormulario = true;
     }
 
-    // Comprovem que l'usuari estigui autenticat.
+    // Comprobamos que el usuario esté autenticado.
     if (!$estaAutenticat || empty($dniUsuari)) {
 
-        $errorsVivienda[] = 'Has d iniciar sessió per fer aquesta operació.';
+        $errorsVivienda[] = 'Debes iniciar sesión para realizar esta operación.';
         $mostrarFormulario = false;
 
     } elseif (!in_array($accio, ['crear', 'modificar', 'eliminar'], true)) {
 
-        $errorsVivienda[] = 'L\'operació sol·licitada no és vàlida.';
+        $errorsVivienda[] = 'La operación solicitada no es válida.';
 
     } else {
 
         try {
 
             /**
-             * CREAR HABITATGE.
+             * CREAR VIVIENDA.
              */
             if ($accio === 'crear') {
 
                 if (!$potCrear) {
 
-                    $errorsVivienda[] = 'No tens permisos per crear habitatges.';
+                    $errorsVivienda[] = 'No tienes permisos para crear viviendas.';
                     $mostrarFormulario = false;
 
                 } else {
@@ -92,11 +92,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ];
 
                     if ($direccion === '') {
-                        $errorsVivienda[] = 'La direcció és obligatòria.';
+                        $errorsVivienda[] = 'La dirección es obligatoria.';
                     }
 
                     if ($descripcio === '') {
-                        $errorsVivienda[] = 'La descripció és obligatòria.';
+                        $errorsVivienda[] = 'La descripción es obligatoria.';
                     }
 
                     $preu = null;
@@ -105,11 +105,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                         if (!is_numeric($preuText) || (float) $preuText < 0) {
 
-                            $errorsVivienda[] = 'El preu ha de ser un número igual o superior a zero.';
+                            $errorsVivienda[] = 'El precio debe ser un número igual o superior a cero.';
 
                         } elseif ((float) $preuText > PHP_INT_MAX) {
 
-                            $errorsVivienda[] = 'El preu és massa elevat.';
+                            $errorsVivienda[] = 'El precio es demasiado elevado.';
 
                         } else {
 
@@ -132,7 +132,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
 
             /**
-             * MODIFICAR HABITATGE.
+             * MODIFICAR VIVIENDA.
              */
             } elseif ($accio === 'modificar') {
 
@@ -153,15 +153,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ];
 
                 if ($id === false || $id === null || $id < 1) {
-                    $errorsVivienda[] = 'L\'habitatge seleccionat no és vàlid.';
+                    $errorsVivienda[] = 'La vivienda seleccionada no es válida.';
                 }
 
                 if ($direccion === '') {
-                    $errorsVivienda[] = 'La direcció és obligatòria.';
+                    $errorsVivienda[] = 'La dirección es obligatoria.';
                 }
 
                 if ($descripcio === '') {
-                    $errorsVivienda[] = 'La descripció és obligatòria.';
+                    $errorsVivienda[] = 'La descripción es obligatoria.';
                 }
 
                 $preu = null;
@@ -170,11 +170,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     if (!is_numeric($preuText) || (float) $preuText < 0) {
 
-                        $errorsVivienda[] = 'El preu ha de ser un número igual o superior a zero.';
+                        $errorsVivienda[] = 'El precio debe ser un número igual o superior a cero.';
 
                     } elseif ((float) $preuText > PHP_INT_MAX) {
 
-                        $errorsVivienda[] = 'El preu és massa elevat.';
+                        $errorsVivienda[] = 'El precio es demasiado elevado.';
 
                     } else {
 
@@ -184,28 +184,62 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 if (empty($errorsVivienda)) {
 
-                    $modificat = $model->modificar(
-                        $id,
-                        $direccion,
-                        $descripcio,
-                        $preu,
-                        $dniUsuari,
-                        $esAdmin
-                    );
+                    // Recuperamos la vivienda original.
+                    $habitatgeOriginal = $model->consultarPerId($id);
 
-                    if ($modificat) {
+                    if (!$habitatgeOriginal) {
 
-                        header('Location: viviendas.php?operacio=modificada');
-                        exit;
+                        $errorsVivienda[] = 'No se ha encontrado la vivienda seleccionada.';
 
                     } else {
 
-                        $errorsVivienda[] = 'No s\'ha pogut modificar l\'habitatge. Comprova que tinguis permisos per fer-ho.';
+                        // Comprobamos los permisos del usuario.
+                        $esPropietario = strtoupper(trim($habitatgeOriginal['dni_propietari']))
+                            === strtoupper(trim($dniUsuari));
+
+                        if (!$esAdmin && !$esPropietario) {
+
+                            $errorsVivienda[] = 'No tienes permisos para editar esta vivienda.';
+
+                        } else {
+
+                            // Comprobamos si los datos han cambiado.
+                            $sinCambios =
+                                $direccion === $habitatgeOriginal['direccion']
+                                && $descripcio === $habitatgeOriginal['descripcio']
+                                && (string) $preu === (string) ($habitatgeOriginal['preu'] ?? '');
+
+                            if ($sinCambios) {
+
+                                $errorsVivienda[] = 'Tienes que cambiar algún dato para poder editar la vivienda.';
+
+                            } else {
+
+                                $modificat = $model->modificar(
+                                    $id,
+                                    $direccion,
+                                    $descripcio,
+                                    $preu,
+                                    $dniUsuari,
+                                    $esAdmin
+                                );
+
+                                if ($modificat) {
+
+                                    header('Location: viviendas.php?operacio=modificada');
+                                    exit;
+
+                                } else {
+
+                                    $errorsVivienda[] = 'No se ha podido modificar la vivienda. Comprueba que tienes permisos para hacerlo.';
+                                }
+                            }
+                        }
                     }
                 }
 
             /**
-             * ELIMINAR HABITATGE.
+             * ELIMINAR VIVIENDA.
              */
             } elseif ($accio === 'eliminar') {
 
@@ -216,7 +250,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 if ($id === false || $id === null || $id < 1) {
 
-                    $errorsVivienda[] = 'L\'habitatge seleccionat no és vàlid.';
+                    $errorsVivienda[] = 'La vivienda seleccionada no es válida.';
 
                 } else {
 
@@ -233,20 +267,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     } else {
 
-                        $errorsVivienda[] = 'No s\'ha pogut eliminar l\'habitatge. Comprova que tinguis permisos per fer-ho.';
+                        $errorsVivienda[] = 'No se ha podido eliminar la vivienda. Comprueba que tienes permisos para hacerlo.';
                     }
                 }
             }
 
         } catch (PDOException $e) {
 
-            $errorsVivienda[] = 'S\'ha produït un error en guardar les dades de l\'habitatge.';
+            $errorsVivienda[] = 'Se ha producido un error al guardar los datos de la vivienda.';
         }
     }
 }
 
 /**
- * OBRIR FORMULARI PER CREAR.
+ * ABRIR FORMULARIO PARA CREAR.
  */
 if (
     $_SERVER['REQUEST_METHOD'] === 'GET'
@@ -257,13 +291,13 @@ if (
 
     if (!$potCrear) {
 
-        $errorsVivienda[] = 'Has d iniciar sessió per crear un habitatge.';
+        $errorsVivienda[] = 'Debes iniciar sesión para crear una vivienda.';
         $mostrarFormulario = false;
     }
 }
 
 /**
- * CARREGAR HABITATGE PER EDITAR.
+ * CARGAR VIVIENDA PARA EDITAR.
  */
 if (
     $_SERVER['REQUEST_METHOD'] === 'GET'
@@ -279,12 +313,12 @@ if (
 
     if (!$estaAutenticat || empty($dniUsuari)) {
 
-        $errorsVivienda[] = 'Has d iniciar sessió per editar un habitatge.';
+        $errorsVivienda[] = 'Debes iniciar sesión para editar una vivienda.';
         $mostrarFormulario = false;
 
     } elseif ($idEditar === false || $idEditar < 1) {
 
-        $errorsVivienda[] = 'L\'habitatge seleccionat no és vàlid.';
+        $errorsVivienda[] = 'La vivienda seleccionada no es válida.';
         $mostrarFormulario = false;
 
     } else {
@@ -293,7 +327,7 @@ if (
 
         if (!$habitatgeEditar) {
 
-            $errorsVivienda[] = 'No s\'ha trobat l\'habitatge seleccionat.';
+            $errorsVivienda[] = 'No se ha encontrado la vivienda seleccionada.';
             $mostrarFormulario = false;
 
         } else {
@@ -303,7 +337,7 @@ if (
 
             if (!$esAdmin && !$esPropietari) {
 
-                $errorsVivienda[] = 'No tens permisos per editar aquest habitatge.';
+                $errorsVivienda[] = 'No tienes permisos para editar esta vivienda.';
                 $mostrarFormulario = false;
 
             } else {
@@ -322,7 +356,7 @@ if (
 }
 
 /**
- * PAGINACIÓ.
+ * PAGINACIÓN.
  */
 $opcionsPerPagina = [5, 10, 15, 20];
 
@@ -340,16 +374,16 @@ if (
     $habitatgesPerPagina = 5;
 }
 
-// Nombre total d'habitatges.
+// Número total de viviendas.
 $totalHabitatges = $model->comptarTots();
 
-// Nombre total de pàgines.
+// Número total de páginas.
 $totalPagines = max(
     1,
     (int) ceil($totalHabitatges / $habitatgesPerPagina)
 );
 
-// Pàgina sol·licitada.
+// Página solicitada.
 $paginaActual = filter_input(
     INPUT_GET,
     'pagina',
@@ -368,17 +402,17 @@ if ($paginaActual > $totalPagines) {
     $paginaActual = $totalPagines;
 }
 
-// Desplaçament.
+// Desplazamiento.
 $offset = ($paginaActual - 1) * $habitatgesPerPagina;
 
-// Habitatges de la pàgina actual.
+// Viviendas de la página actual.
 $viviendas = $model->consultarPaginats(
     $habitatgesPerPagina,
     $offset
 );
 
 /**
- * CARREGAR LA VISTA CORRESPONENT.
+ * CARGAR LA VISTA CORRESPONDIENTE.
  */
 if ($mostrarVistaFormulario) {
 

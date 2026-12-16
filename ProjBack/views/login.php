@@ -29,10 +29,17 @@ $errorPassword = '';
 $erroresGenerales = [];
 
 foreach ($errorsAuth as $error) {
-    if (str_contains($error, 'correu') || str_contains($error, 'email')) {
+
+    // L'error de credencials es mostra com a error general.
+    if (str_contains($error, 'són incorrectes')) {
+        $erroresGenerales[] = 'El correo electrónico o la contraseña no son correctos.';
+
+    } elseif (str_contains($error, 'correu') || str_contains($error, 'email')) {
         $errorEmail = $error;
+
     } elseif (str_contains($error, 'contrasenya')) {
         $errorPassword = $error;
+
     } else {
         $erroresGenerales[] = $error;
     }
@@ -251,21 +258,17 @@ if (isset($_GET['registre']) && $_GET['registre'] === 'correcte') {
                     <?php if (!empty($erroresGenerales)): ?>
 
                         <div
-                            class="mt-4"
+                            class="mt-4 rounded-lg border border-red-300 bg-red-50 px-4 py-3"
                             role="alert"
                             aria-live="assertive">
 
-                            <ul class="text-sm text-red-700">
-
-                                <?php foreach ($erroresGenerales as $error): ?>
-
-                                    <li>
-                                        <?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?>
-                                    </li>
-
-                                <?php endforeach; ?>
-
-                            </ul>
+                            <p class="text-sm font-medium text-red-700">
+                                <?= htmlspecialchars(
+                                    $erroresGenerales[0],
+                                    ENT_QUOTES,
+                                    'UTF-8'
+                                ) ?>
+                            </p>
 
                         </div>
 
