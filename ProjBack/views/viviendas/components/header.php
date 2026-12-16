@@ -1,14 +1,20 @@
 
+<?php
+
+require_once __DIR__ . '/../../../config/app.php';
+
+?>
+
 <header class="flex shrink-0 items-center justify-between border-b-[3px] border-[#203B3B] pl-1 pr-1">
 
     <!-- LOGO -->
     <a
-        href="principal.php"
+        href="<?= BASE_PATH ?>viviendas.php"
         class="block h-14 w-64 shrink-0"
         aria-label="HABITATE, ir a inicio">
 
         <img
-            src="./assets/images/logo.svg"
+            src="<?= BASE_PATH ?>assets/images/logo.svg"
             alt=""
             class="h-full w-full object-contain object-left px-8">
 
@@ -31,3 +37,9 @@
     <?php require __DIR__ . '/menu-dropdown.php'; ?>
 
 </header>
+
+<!-- JAVASCRIPT DEL MENÚ DESPLEGABLE -->
+<script
+    src="<?= BASE_PATH ?>js/viviendas/menu-dropdown.js"
+    defer>
+</script>

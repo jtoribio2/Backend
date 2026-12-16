@@ -1,11 +1,14 @@
 
 <?php
+
 /**
  * Component: menú desplegable d'autenticació HABITATE.
  *
  * Variable rebuda:
  * @var array|null $usuariAutenticat
  */
+
+require_once __DIR__ . '/../../../config/app.php';
 
 $estaAutenticat = is_array($usuariAutenticat ?? null);
 
@@ -16,6 +19,13 @@ $nomUsuari = $estaAutenticat
 $rolUsuari = $estaAutenticat
     ? ($usuariAutenticat['rol'] ?? 'USER')
     : null;
+
+// Comprobamos si estamos dentro del panel de administración de usuarios.
+$esPaginaAdministracionUsuarios = str_ends_with(
+    $_SERVER['SCRIPT_NAME'] ?? '',
+    '/admin/usuarios.php'
+);
+
 ?>
 
 <div class="account-menu">
@@ -74,8 +84,30 @@ $rolUsuari = $estaAutenticat
 
             <div class="account-menu-divider"></div>
 
+            <?php if ($rolUsuari === 'ADMIN' && !$esPaginaAdministracionUsuarios): ?>
+
+                <!-- ADMINISTRAR USUARIOS -->
+                <a
+                    href="<?= BASE_PATH ?>admin/usuarios.php"
+                    class="account-menu-link">
+
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="9" cy="8" r="4"></circle>
+                        <path d="M3 21a6 6 0 0 1 12 0"></path>
+                        <path d="M19 8v8"></path>
+                        <path d="M15 12h8"></path>
+                    </svg>
+
+                    <span>Administrar usuarios</span>
+
+                </a>
+
+            <?php endif; ?>
+
             <!-- TANCAR SESSIÓ -->
-            <form method="POST" action="controller/AuthController.php">
+            <form
+                method="POST"
+                action="<?= BASE_PATH ?>controller/AuthController.php">
 
                 <input
                     type="hidden"
@@ -131,7 +163,9 @@ $rolUsuari = $estaAutenticat
             <div class="account-menu-divider"></div>
 
             <!-- INICIAR SESSIÓ -->
-            <a href="login.php" class="account-menu-link">
+            <a
+                href="<?= BASE_PATH ?>login.php"
+                class="account-menu-link">
 
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
@@ -144,7 +178,9 @@ $rolUsuari = $estaAutenticat
             </a>
 
             <!-- CREAR COMPTE -->
-            <a href="registre.php" class="account-menu-link">
+            <a
+                href="<?= BASE_PATH ?>registre.php"
+                class="account-menu-link">
 
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                     <circle cx="9" cy="8" r="4"></circle>

@@ -1,5 +1,5 @@
 
-document.addEventListener('DOMContentLoaded', () => {
+const inicializarMenu = () => {
     const menu = document.querySelector('.account-menu');
 
     if (!menu) return;
@@ -8,6 +8,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const panel = menu.querySelector('.account-menu-panel');
 
     if (!toggle || !panel) return;
+
+    // Evitar inicialitzar el menú més d'una vegada.
+    if (toggle.dataset.initialized === 'true') return;
+
+    toggle.dataset.initialized = 'true';
 
     const openMenu = () => {
         panel.hidden = false;
@@ -33,24 +38,31 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Tancar amb Escape
+    // Tancar amb Escape.
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape' && isOpen()) {
             closeMenu(true);
         }
     });
 
-    // Tancar quan es clica fora del menú
+    // Tancar quan es clica fora del menú.
     document.addEventListener('click', (event) => {
         if (isOpen() && !menu.contains(event.target)) {
             closeMenu();
         }
     });
 
-    // Tancar quan el focus surt del menú
+    // Tancar quan el focus surt del menú.
     menu.addEventListener('focusout', (event) => {
         if (!menu.contains(event.relatedTarget)) {
             closeMenu();
         }
     });
-});
+};
+
+// Executar segons l'estat del document.
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', inicializarMenu);
+} else {
+    inicializarMenu();
+}

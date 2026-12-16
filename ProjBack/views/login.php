@@ -1,3 +1,4 @@
+
 <?php
 
 /**
@@ -7,7 +8,7 @@
  * i els missatges retornats pel controlador.
  */
 
-// Inicialitzem les variables per evitar avisos
+// Inicialitzem les variables per evitar avisos.
 $datosFormulario = $datosFormulario ?? [
     'usuario' => '',
     'email' => ''
@@ -15,14 +16,14 @@ $datosFormulario = $datosFormulario ?? [
 
 $errorsAuth = $errorsAuth ?? [];
 
-// Recuperem el correu per conservar-lo si hi ha errors
+// Recuperem el correu per conservar-lo si hi ha errors.
 $email = htmlspecialchars(
     $datosFormulario['email'] ?? '',
     ENT_QUOTES,
     'UTF-8'
 );
 
-// Recuperem els errors del controlador
+// Recuperem els errors del controlador.
 $errorEmail = '';
 $errorPassword = '';
 $erroresGenerales = [];
@@ -124,12 +125,16 @@ if (isset($_GET['registre']) && $_GET['registre'] === 'correcte') {
 
                 <!-- Mensaje de registro correcto -->
                 <?php if ($mensajeAuth !== ''): ?>
+
                     <div
                         class="mb-4 text-sm text-green-700"
                         role="status"
                         aria-live="polite">
+
                         <?= htmlspecialchars($mensajeAuth, ENT_QUOTES, 'UTF-8') ?>
+
                     </div>
+
                 <?php endif; ?>
 
                 <!-- Formulario de inicio de sesión -->
@@ -152,7 +157,9 @@ if (isset($_GET['registre']) && $_GET['registre'] === 'correcte') {
                         <label
                             for="email"
                             class="font-['Inter'] font-extralight text-xs">
+
                             Usuario / Correo electrónico
+
                         </label>
 
                         <input
@@ -171,7 +178,9 @@ if (isset($_GET['registre']) && $_GET['registre'] === 'correcte') {
                             id="email-error"
                             class="error-message"
                             role="status">
+
                             <?= htmlspecialchars($errorEmail, ENT_QUOTES, 'UTF-8') ?>
+
                         </p>
 
                     </div>
@@ -182,7 +191,9 @@ if (isset($_GET['registre']) && $_GET['registre'] === 'correcte') {
                         <label
                             for="password"
                             class="font-['Inter'] font-extralight text-xs">
+
                             Contraseña
+
                         </label>
 
                         <input
@@ -199,12 +210,12 @@ if (isset($_GET['registre']) && $_GET['registre'] === 'correcte') {
                             id="password-error"
                             class="error-message"
                             role="status">
+
                             <?= htmlspecialchars($errorPassword, ENT_QUOTES, 'UTF-8') ?>
+
                         </p>
 
                     </div>
-
-                    <!-- Recuperar contraseña -->
 
                     <!-- Opciones de inicio de sesión -->
                     <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
@@ -227,30 +238,37 @@ if (isset($_GET['registre']) && $_GET['registre'] === 'correcte') {
 
                         <!-- Recuperar contraseña -->
                         <a
-                            href="#"
+                            href="recuperar-password.php"
                             class="text-xs underline focus-visible:outline-2 focus-visible:outline-[#A16D0D]">
+
                             He olvidado mi contraseña
+
                         </a>
 
                     </div>
 
-
                     <!-- Errores generales del servidor -->
                     <?php if (!empty($erroresGenerales)): ?>
+
                         <div
                             class="mt-4"
                             role="alert"
                             aria-live="assertive">
 
                             <ul class="text-sm text-red-700">
+
                                 <?php foreach ($erroresGenerales as $error): ?>
+
                                     <li>
                                         <?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?>
                                     </li>
+
                                 <?php endforeach; ?>
+
                             </ul>
 
                         </div>
+
                     <?php endif; ?>
 
                     <!-- Botones -->
@@ -261,7 +279,9 @@ if (isset($_GET['registre']) && $_GET['registre'] === 'correcte') {
                             type="submit"
                             class="btn-gold rounded-md transition-opacity hover:opacity-80 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-[#A16D0D]"
                             aria-label="Iniciar sesión en HABITATE">
+
                             Iniciar sesión
+
                         </button>
 
                         <!-- Enlace al registro -->
@@ -269,7 +289,9 @@ if (isset($_GET['registre']) && $_GET['registre'] === 'correcte') {
                             href="registre.php"
                             class="btn-gold rounded-md transition-opacity hover:opacity-80 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-[#A16D0D]"
                             aria-label="Ir al registro de HABITATE">
+
                             Registre
+
                         </a>
 
                     </div>
@@ -311,7 +333,7 @@ if (isset($_GET['registre']) && $_GET['registre'] === 'correcte') {
 
         let submittedOnce = false;
 
-        // Mostrar un error en un campo
+        // Mostrar un error en un campo.
         function showError(input, errorElement, message) {
 
             input.setAttribute('aria-invalid', 'true');
@@ -320,7 +342,7 @@ if (isset($_GET['registre']) && $_GET['registre'] === 'correcte') {
 
         }
 
-        // Limpiar el error de un campo
+        // Limpiar el error de un campo.
         function clearError(input, errorElement) {
 
             input.removeAttribute('aria-invalid');
@@ -329,7 +351,7 @@ if (isset($_GET['registre']) && $_GET['registre'] === 'correcte') {
 
         }
 
-        // Mostrar el resumen de errores
+        // Mostrar el resumen de errores.
         function showErrorSummary(errors) {
 
             errorSummary.textContent =
@@ -340,7 +362,7 @@ if (isset($_GET['registre']) && $_GET['registre'] === 'correcte') {
 
         }
 
-        // Ocultar el resumen de errores
+        // Ocultar el resumen de errores.
         function clearErrorSummary() {
 
             errorSummary.textContent = '';
@@ -348,7 +370,7 @@ if (isset($_GET['registre']) && $_GET['registre'] === 'correcte') {
 
         }
 
-        // Validar los campos
+        // Validar los campos.
         function validateForm() {
 
             clearError(emailInput, emailError);
@@ -357,7 +379,7 @@ if (isset($_GET['registre']) && $_GET['registre'] === 'correcte') {
 
             const errors = [];
 
-            // Comprobar el correo electrónico
+            // Comprobar el correo electrónico.
             if (emailInput.value.trim() === '') {
 
                 showError(
@@ -386,7 +408,7 @@ if (isset($_GET['registre']) && $_GET['registre'] === 'correcte') {
 
             }
 
-            // Comprobar la contraseña
+            // Comprobar la contraseña.
             if (passwordInput.value.trim() === '') {
 
                 showError(
@@ -402,7 +424,7 @@ if (isset($_GET['registre']) && $_GET['registre'] === 'correcte') {
 
             }
 
-            // Mostrar errores y enfocar el primer campo incorrecto
+            // Mostrar errores y enfocar el primer campo incorrecto.
             if (errors.length > 0) {
 
                 showErrorSummary(errors);
@@ -416,7 +438,7 @@ if (isset($_GET['registre']) && $_GET['registre'] === 'correcte') {
 
         }
 
-        // Validar el formulario antes de enviarlo al controlador
+        // Validar el formulario antes de enviarlo al controlador.
         loginForm.addEventListener('submit', function(event) {
 
             submittedOnce = true;
@@ -425,11 +447,9 @@ if (isset($_GET['registre']) && $_GET['registre'] === 'correcte') {
                 event.preventDefault();
             }
 
-            // Si los datos son válidos, el navegador envía el POST a PHP
-
         });
 
-        // Volver a validar al modificar el correo
+        // Volver a validar al modificar el correo.
         emailInput.addEventListener('input', function() {
 
             if (submittedOnce) {
@@ -438,7 +458,7 @@ if (isset($_GET['registre']) && $_GET['registre'] === 'correcte') {
 
         });
 
-        // Volver a validar al modificar la contraseña
+        // Volver a validar al modificar la contraseña.
         passwordInput.addEventListener('input', function() {
 
             if (submittedOnce) {
