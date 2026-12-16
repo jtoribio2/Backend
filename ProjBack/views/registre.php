@@ -347,6 +347,12 @@ foreach ($errorsAuth as $error) {
 
                 </form>
 
+                <!-- Registro con GitHub -->
+                <?php
+                $githubButtonText = 'Continuar con GitHub';
+                require __DIR__ . '/login/components/github-button.php';
+                ?>
+
                 <p class="mt-6 text-center text-sm">
                     ¿Ya tienes una cuenta?
                     <a

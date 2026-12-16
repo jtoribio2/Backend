@@ -1,3 +1,4 @@
+
 <?php
 
 /**
@@ -256,6 +257,12 @@ if (isset($_GET['registre']) && $_GET['registre'] === 'correcte') {
 
                 </form>
 
+                <!-- Componente reutilizable de GitHub -->
+                <?php
+                $githubButtonText = 'Continuar con GitHub';
+                require __DIR__ . '/login/components/github-button.php';
+                ?>
+
             </div>
 
         </section>
@@ -423,5 +430,4 @@ if (isset($_GET['registre']) && $_GET['registre'] === 'correcte') {
     </script>
 
 </body>
-
 </html>
