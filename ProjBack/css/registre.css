@@ -61,3 +61,31 @@
     outline: 3px solid #805400;
     outline-offset: 3px;
 }
+
+/* ========================================
+   CLOUDFLARE TURNSTILE CAPTCHA
+======================================== */
+
+#register-form .captcha-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    min-height: 65px;
+    margin-top: 24px;
+    margin-bottom: 16px;
+    position: relative;
+    clear: both;
+    overflow: visible;
+}
+
+#register-form .captcha-container .cf-turnstile {
+    display: flex;
+    justify-content: center;
+    max-width: 100%;
+}
+
+#register-form .captcha-container iframe {
+    display: block;
+    max-width: 100%;
+}

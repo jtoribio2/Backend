@@ -12,6 +12,7 @@ require_once __DIR__ . '/../model/Usuari.php';
 
 $configJWT = require __DIR__ . '/../config/jwt.php';
 $configGithub = require __DIR__ . '/../config/github.php';
+$configCaptcha = require __DIR__ . '/../config/captcha.php';
 
 $modelUsuari = new Usuari($conexion);
 
@@ -42,6 +43,56 @@ function validarDni(string $dni): bool
 
     return $lletra === $lletres[$numero % 23];
 }
+
+
+/**
+ * Verifica el CAPTCHA de Cloudflare Turnstile.
+ */
+function verificarCaptcha(
+    string $token,
+    array $configCaptcha
+): bool {
+    if ($token === '') {
+        return false;
+    }
+
+    $curl = curl_init($configCaptcha['verify_url']);
+
+    $datos = [
+        'secret' => $configCaptcha['secret_key'],
+        'response' => $token
+    ];
+
+    if (!empty($_SERVER['REMOTE_ADDR'])) {
+        $datos['remoteip'] = $_SERVER['REMOTE_ADDR'];
+    }
+
+    curl_setopt_array($curl, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_POST => true,
+        CURLOPT_POSTFIELDS => http_build_query($datos),
+        CURLOPT_CONNECTTIMEOUT => 10,
+        CURLOPT_TIMEOUT => 20,
+        CURLOPT_SSL_VERIFYPEER => true,
+        CURLOPT_SSL_VERIFYHOST => 2
+    ]);
+
+    $respuesta = curl_exec($curl);
+    $codigoHTTP = (int) curl_getinfo($curl, CURLINFO_HTTP_CODE);
+
+    curl_close($curl);
+
+    if ($respuesta === false || $codigoHTTP !== 200) {
+        error_log('Error al verificar Cloudflare Turnstile.');
+        return false;
+    }
+
+    $resultado = json_decode($respuesta, true);
+
+    return is_array($resultado)
+        && ($resultado['success'] ?? false) === true;
+}
+
 
 /**
  * Registra un usuari tradicional.
@@ -124,13 +175,19 @@ function registrarUsuari(
  */
 function crearSessioJWT(
     array $usuari,
-    array $configJWT
+    array $configJWT,
+    bool $rememberMe = false
 ): bool {
     $ara = time();
 
+    // Durada del token: 30 dies si es vol recordar la sessió.
+    $durada = $rememberMe
+        ? 30 * 24 * 60 * 60
+        : $configJWT['expiration'];
+
     $payload = [
         'iat' => $ara,
-        'exp' => $ara + $configJWT['expiration'],
+        'exp' => $ara + $durada,
         'sub' => (string) $usuari['id'],
         'nombre' => $usuari['nombre'],
         'email' => $usuari['email'],
@@ -143,13 +200,19 @@ function crearSessioJWT(
         $configJWT['algorithm']
     );
 
-    return setcookie('access_token', $token, [
-        'expires' => $ara + $configJWT['expiration'],
+    $opcionsCookie = [
         'path' => '/',
         'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
         'httponly' => true,
         'samesite' => 'Lax'
-    ]);
+    ];
+
+    // Només establim una data de caducitat si es vol recordar.
+    if ($rememberMe) {
+        $opcionsCookie['expires'] = $ara + $durada;
+    }
+
+    return setcookie('access_token', $token, $opcionsCookie);
 }
 
 /**
@@ -159,7 +222,8 @@ function iniciarSessio(
     Usuari $modelUsuari,
     string $email,
     string $password,
-    array $configJWT
+    array $configJWT,
+    bool $rememberMe = false
 ): bool {
     $usuari = $modelUsuari->consultarPerEmail(trim($email));
 
@@ -171,7 +235,7 @@ function iniciarSessio(
         return false;
     }
 
-    return crearSessioJWT($usuari, $configJWT);
+    return crearSessioJWT($usuari, $configJWT, $rememberMe);
 }
 
 /**
@@ -673,20 +737,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'email' => $email
         ];
 
-        $errorsAuth = registrarUsuari(
-            $modelUsuari,
-            $nombre,
-            $dni,
-            $email,
-            $password,
-            $confirmarPassword
-        );
+
+        // Verifiquem el CAPTCHA abans de permetre el registre.
+        $captchaToken = trim($_POST['cf-turnstile-response'] ?? '');
+
+        if (!verificarCaptcha($captchaToken, $configCaptcha)) {
+            $errorsAuth[] = 'No se ha podido verificar el CAPTCHA. Inténtalo de nuevo.';
+        } else {
+            $errorsAuth = registrarUsuari(
+                $modelUsuari,
+                $nombre,
+                $dni,
+                $email,
+                $password,
+                $confirmarPassword
+            );
+        }
+
 
         if (empty($errorsAuth)) {
             header('Location: ' . $baseUrl . 'login.php?registre=correcte');
             exit;
         }
-
     } elseif ($accio === 'iniciar_sessio') {
 
         $email = trim($_POST['email'] ?? '');
@@ -703,11 +775,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif ($password === '') {
             $errorsAuth[] = 'La contrasenya és obligatòria.';
         } else {
+            $rememberMe = isset($_POST['remember_me'])
+                && $_POST['remember_me'] === '1';
+
             $loginCorrecte = iniciarSessio(
                 $modelUsuari,
                 $email,
                 $password,
-                $configJWT
+                $configJWT,
+                $rememberMe
             );
 
             if ($loginCorrecte) {
@@ -718,7 +794,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $errorsAuth[] =
                 'El correu electrònic o la contrasenya són incorrectes.';
         }
-
     } elseif ($accio === 'completar_github') {
 
         $csrfToken = $_POST['csrf_token'] ?? '';
@@ -740,7 +815,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $configJWT,
             $baseUrl
         );
-
     } elseif ($accio === 'tancar_sessio') {
 
         tancarSessio();

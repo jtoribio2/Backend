@@ -317,6 +317,7 @@ foreach ($errorsAuth as $error) {
 
                     <!-- Errores generales del servidor -->
                     <?php if (!empty($erroresGenerales)): ?>
+
                         <div
                             class="mt-4"
                             role="alert"
@@ -331,7 +332,13 @@ foreach ($errorsAuth as $error) {
                             </ul>
 
                         </div>
+
                     <?php endif; ?>
+
+                    <!-- CAPTCHA DE CLOUDFLARE TURNSTILE -->
+                    <?php
+                    require __DIR__ . '/registre/components/captcha.php';
+                    ?>
 
                     <!-- Botón de registro -->
                     <div class="mt-4 flex justify-center">

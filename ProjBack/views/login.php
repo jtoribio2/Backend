@@ -1,4 +1,3 @@
-
 <?php
 
 /**
@@ -206,15 +205,35 @@ if (isset($_GET['registre']) && $_GET['registre'] === 'correcte') {
                     </div>
 
                     <!-- Recuperar contraseña -->
-                    <div class="mt-1">
 
+                    <!-- Opciones de inicio de sesión -->
+                    <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+
+                        <!-- Recordar sesión -->
+                        <label
+                            for="remember_me"
+                            class="flex items-center gap-2 text-sm cursor-pointer">
+
+                            <input
+                                type="checkbox"
+                                id="remember_me"
+                                name="remember_me"
+                                value="1"
+                                class="h-4 w-4 accent-[#203B3B]">
+
+                            <span>Recuérdame</span>
+
+                        </label>
+
+                        <!-- Recuperar contraseña -->
                         <a
                             href="#"
-                            class="text-xs">
+                            class="text-xs underline focus-visible:outline-2 focus-visible:outline-[#A16D0D]">
                             He olvidado mi contraseña
                         </a>
 
                     </div>
+
 
                     <!-- Errores generales del servidor -->
                     <?php if (!empty($erroresGenerales)): ?>
@@ -430,4 +449,5 @@ if (isset($_GET['registre']) && $_GET['registre'] === 'correcte') {
     </script>
 
 </body>
+
 </html>
