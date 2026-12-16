@@ -29,7 +29,7 @@ $mostrarNavegacio = $mostrarNavegacio ?? true;
         <select
             name="per_pagina"
             id="per_pagina"
-            onchange="this.form.submit()">
+            onchange="guardarPaginacion(this)">
 
             <?php foreach ([5, 10, 15, 20] as $cantidad): ?>
 
@@ -116,3 +116,5 @@ $mostrarNavegacio = $mostrarNavegacio ?? true;
     </nav>
 
 <?php endif; ?>
+
+<script src="<?= BASE_PATH ?>js/viviendas/pagination.js" defer></script>
