@@ -61,6 +61,10 @@ $urlFotografia = $tieneFotografia
                 src="<?= htmlspecialchars($urlFotografia, ENT_QUOTES, 'UTF-8') ?>"
                 alt="Fotografía de la vivienda"
                 loading="lazy"
+                decoding="async"
+                fetchpriority="low"
+                width="600"
+                height="400"
                 style="width: 100%; height: 100%; object-fit: cover;">
 
         <?php else: ?>

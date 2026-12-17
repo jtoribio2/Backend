@@ -4,15 +4,19 @@
 /**
  * Servicio de imágenes de HABITATE.
  *
- * Valida las imágenes recibidas, las convierte a WebP
- * y las guarda en uploads/viviendas/{id}/.
+ * Valida las imágenes recibidas, las redimensiona,
+ * las convierte a WebP y las guarda en uploads/viviendas/{id}/.
  */
 
 class ImagenService
 {
     private const MAX_SIZE = 8388608; // 8 MB
     private const MAX_PIXELS = 40000000;
-    private const WEBP_QUALITY = 82;
+
+    private const MAX_WIDTH = 1200;
+    private const MAX_HEIGHT = 1200;
+
+    private const WEBP_QUALITY = 68;
 
     private string $directorioBase;
 
@@ -26,18 +30,10 @@ class ImagenService
     }
 
     /**
-     * Sube y convierte una imagen a WebP.
-     *
-     * Devuelve la ruta relativa para guardar en MySQL.
-     *
-     * @throws RuntimeException
+     * Procesa una imagen subida mediante un formulario.
      */
     public function subirImagen(array $archivo, int $habitatgeId): string
     {
-        if ($habitatgeId <= 0) {
-            throw new RuntimeException('Identificador de vivienda no válido.');
-        }
-
         if (!isset($archivo['error']) || is_array($archivo['error'])) {
             throw new RuntimeException('Archivo no válido.');
         }
@@ -65,34 +61,145 @@ class ImagenService
             );
         }
 
-        $informacion = @getimagesize($archivo['tmp_name']);
+        $contenido = file_get_contents($archivo['tmp_name']);
 
-        if ($informacion === false) {
-            throw new RuntimeException('El archivo no es una imagen válida.');
+        if ($contenido === false) {
+            throw new RuntimeException(
+                'No se ha podido leer la imagen.'
+            );
         }
 
-        $ancho = (int) $informacion[0];
-        $alto = (int) $informacion[1];
+        return $this->guardarDesdeContenido(
+            $contenido,
+            $habitatgeId
+        );
+    }
+
+    /**
+     * Procesa una imagen descargada o recibida como contenido binario.
+     *
+     * Utilizado también por el Seed.
+     */
+    public function guardarDesdeContenido(
+        string $contenido,
+        int $habitatgeId
+    ): string {
+        if ($habitatgeId <= 0) {
+            throw new RuntimeException(
+                'Identificador de vivienda no válido.'
+            );
+        }
 
         if (
-            $ancho <= 0 ||
-            $alto <= 0 ||
-            $ancho > (int) (self::MAX_PIXELS / $alto)
+            $contenido === '' ||
+            strlen($contenido) > self::MAX_SIZE
+        ) {
+            throw new RuntimeException(
+                'La imagen debe ocupar como máximo 8 MB.'
+            );
+        }
+
+        $informacion = @getimagesizefromstring($contenido);
+
+        if ($informacion === false) {
+            throw new RuntimeException(
+                'El archivo no es una imagen válida.'
+            );
+        }
+
+        $anchoOriginal = (int) $informacion[0];
+        $altoOriginal = (int) $informacion[1];
+
+        if (
+            $anchoOriginal <= 0 ||
+            $altoOriginal <= 0 ||
+            $anchoOriginal > (int) (self::MAX_PIXELS / $altoOriginal)
         ) {
             throw new RuntimeException(
                 'Las dimensiones de la imagen son demasiado grandes.'
             );
         }
 
-        $imagen = @imagecreatefromstring(
-            file_get_contents($archivo['tmp_name'])
-        );
+        $imagenOriginal = @imagecreatefromstring($contenido);
 
-        if ($imagen === false) {
+        if ($imagenOriginal === false) {
             throw new RuntimeException(
                 'No se ha podido procesar este formato de imagen.'
             );
         }
+
+        $imagenFinal = null;
+
+        try {
+            $factor = min(
+                self::MAX_WIDTH / $anchoOriginal,
+                self::MAX_HEIGHT / $altoOriginal,
+                1
+            );
+
+            $anchoFinal = max(
+                1,
+                (int) round($anchoOriginal * $factor)
+            );
+
+            $altoFinal = max(
+                1,
+                (int) round($altoOriginal * $factor)
+            );
+
+            $imagenFinal = imagecreatetruecolor(
+                $anchoFinal,
+                $altoFinal
+            );
+
+            if ($imagenFinal === false) {
+                throw new RuntimeException(
+                    'No se ha podido preparar la imagen.'
+                );
+            }
+
+            imagealphablending($imagenFinal, false);
+            imagesavealpha($imagenFinal, true);
+
+            $transparente = imagecolorallocatealpha(
+                $imagenFinal,
+                0,
+                0,
+                0,
+                127
+            );
+
+            imagefill($imagenFinal, 0, 0, $transparente);
+
+            $redimensionada = imagecopyresampled(
+                $imagenFinal,
+                $imagenOriginal,
+                0,
+                0,
+                0,
+                0,
+                $anchoFinal,
+                $altoFinal,
+                $anchoOriginal,
+                $altoOriginal
+            );
+
+            if (!$redimensionada) {
+                throw new RuntimeException(
+                    'No se ha podido redimensionar la imagen.'
+                );
+            }
+        } catch (Throwable $e) {
+            if ($imagenFinal !== null && $imagenFinal !== false) {
+                imagedestroy($imagenFinal);
+            }
+
+            imagedestroy($imagenOriginal);
+
+            throw $e;
+        }
+
+        imagedestroy($imagenOriginal);
 
         $directorioDestino = $this->directorioBase
             . DIRECTORY_SEPARATOR
@@ -103,38 +210,37 @@ class ImagenService
             !mkdir($directorioDestino, 0755, true) &&
             !is_dir($directorioDestino)
         ) {
-            imagedestroy($imagen);
+            imagedestroy($imagenFinal);
 
             throw new RuntimeException(
                 'No se ha podido crear el directorio de imágenes.'
             );
         }
 
-        $nombreArchivo = bin2hex(random_bytes(16)) . '.webp';
+        try {
+            $nombreArchivo = bin2hex(random_bytes(16)) . '.webp';
 
-        $rutaAbsoluta = $directorioDestino
-            . DIRECTORY_SEPARATOR
-            . $nombreArchivo;
+            $rutaAbsoluta = $directorioDestino
+                . DIRECTORY_SEPARATOR
+                . $nombreArchivo;
 
-        imagealphablending($imagen, false);
-        imagesavealpha($imagen, true);
-
-        $guardada = imagewebp(
-            $imagen,
-            $rutaAbsoluta,
-            self::WEBP_QUALITY
-        );
-
-        imagedestroy($imagen);
-
-        if (!$guardada) {
-            if (is_file($rutaAbsoluta)) {
-                unlink($rutaAbsoluta);
-            }
-
-            throw new RuntimeException(
-                'No se ha podido convertir la imagen a WebP.'
+            $guardada = imagewebp(
+                $imagenFinal,
+                $rutaAbsoluta,
+                self::WEBP_QUALITY
             );
+
+            if (!$guardada) {
+                if (is_file($rutaAbsoluta)) {
+                    unlink($rutaAbsoluta);
+                }
+
+                throw new RuntimeException(
+                    'No se ha podido convertir la imagen a WebP.'
+                );
+            }
+        } finally {
+            imagedestroy($imagenFinal);
         }
 
         return 'uploads/viviendas/'

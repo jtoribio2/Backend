@@ -5,9 +5,10 @@
  * SEED DE HABITATGES - HABITATE
  *
  * Crea 30 viviendas ficticias y descarga sus fotografías.
- * Las imágenes se convierten a WebP y se guardan en:
- *
- * uploads/viviendas/{id}/
+ * Todas las imágenes pasan por ImagenService para:
+ * - Redimensionar a un máximo de 1200 x 1200 píxeles.
+ * - Convertir a WebP con calidad 68.
+ * - Guardarse en uploads/viviendas/{id}/.
  *
  * Requisitos:
  * - PHP 8.0
@@ -17,6 +18,13 @@
  */
 
 echo "Creando viviendas de demostración...\n";
+
+// Cargar el servicio centralizado de imágenes.
+require_once dirname(__DIR__, 2)
+    . DIRECTORY_SEPARATOR
+    . 'services'
+    . DIRECTORY_SEPARATOR
+    . 'ImagenService.php';
 
 // Comprobar soporte para descargar imágenes.
 if (!function_exists('curl_init')) {
@@ -31,6 +39,9 @@ if (!function_exists('imagewebp')) {
         'GD no tiene soporte para convertir imágenes a WebP.'
     );
 }
+
+// Inicializar servicio de imágenes.
+$imagenService = new ImagenService();
 
 // Comprobar usuarios de demostración.
 $consultaUsuarios = $conexion->query(
@@ -96,7 +107,11 @@ $viviendas = [
 ];
 
 // Directorio físico de fotografías.
-$directorioBase = dirname(__DIR__, 2) . '/uploads/viviendas';
+$directorioBase = dirname(__DIR__, 2)
+    . DIRECTORY_SEPARATOR
+    . 'uploads'
+    . DIRECTORY_SEPARATOR
+    . 'viviendas';
 
 // Rutas físicas creadas durante el Seed.
 $rutasCreadas = [];
@@ -111,12 +126,19 @@ $descargarImagen = static function (string $url): string {
 
     $curl = curl_init($url);
 
+    if ($curl === false) {
+        throw new RuntimeException(
+            'No se ha podido iniciar la descarga de una fotografía.'
+        );
+    }
+
     curl_setopt_array($curl, [
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_FOLLOWLOCATION => true,
         CURLOPT_MAXREDIRS => 5,
         CURLOPT_CONNECTTIMEOUT => 15,
         CURLOPT_TIMEOUT => 45,
+        CURLOPT_MAXFILESIZE => 8 * 1024 * 1024,
         CURLOPT_SSL_VERIFYPEER => true,
         CURLOPT_SSL_VERIFYHOST => 2,
         CURLOPT_USERAGENT => 'HABITATE-Demo-Seed/1.0',
@@ -138,9 +160,9 @@ $descargarImagen = static function (string $url): string {
         );
     }
 
-    if (strlen($contenido) > 20 * 1024 * 1024) {
+    if (strlen($contenido) > 8 * 1024 * 1024) {
         throw new RuntimeException(
-            'Una fotografía supera el límite de 20 MB.'
+            'Una fotografía supera el límite de 8 MB.'
         );
     }
 
@@ -148,85 +170,39 @@ $descargarImagen = static function (string $url): string {
 };
 
 /**
- * Descarga una fotografía, la convierte a WebP
- * y devuelve su ruta relativa.
+ * Descarga una fotografía y utiliza ImagenService
+ * para redimensionarla y convertirla a WebP.
  */
 $guardarImagenWebp = static function (
     string $url,
     int $idVivienda
 ) use (
     $descargarImagen,
+    $imagenService,
     $directorioBase,
     &$rutasCreadas
 ): string {
 
     $contenido = $descargarImagen($url);
 
-    $informacion = @getimagesizefromstring($contenido);
+    // Procesar la imagen con el servicio centralizado.
+    $ruta = $imagenService->guardarDesdeContenido(
+        $contenido,
+        $idVivienda
+    );
 
-    if ($informacion === false) {
-        throw new RuntimeException(
-            'El archivo descargado no es una imagen válida.'
+    // Registrar la ruta física para poder limpiar en caso de error.
+    $rutaAbsoluta = dirname(__DIR__, 2)
+        . DIRECTORY_SEPARATOR
+        . str_replace(
+            '/',
+            DIRECTORY_SEPARATOR,
+            $ruta
         );
-    }
-
-    $ancho = (int) $informacion[0];
-    $alto = (int) $informacion[1];
-
-    if (
-        $ancho < 1 ||
-        $alto < 1 ||
-        $ancho > 40000 ||
-        $alto > 40000 ||
-        $ancho > (int) (40000000 / $alto)
-    ) {
-        throw new RuntimeException(
-            'Las dimensiones de una fotografía no son válidas.'
-        );
-    }
-
-    $imagen = @imagecreatefromstring($contenido);
-
-    if ($imagen === false) {
-        throw new RuntimeException(
-            'GD no ha podido procesar una fotografía.'
-        );
-    }
-
-    $directorio = $directorioBase . '/' . $idVivienda;
-
-    if (
-        !is_dir($directorio) &&
-        !mkdir($directorio, 0755, true) &&
-        !is_dir($directorio)
-    ) {
-        imagedestroy($imagen);
-
-        throw new RuntimeException(
-            'No se ha podido crear el directorio de fotografías.'
-        );
-    }
-
-    $nombreArchivo = bin2hex(random_bytes(16)) . '.webp';
-
-    $rutaAbsoluta = $directorio . '/' . $nombreArchivo;
-
-    if (!imagewebp($imagen, $rutaAbsoluta, 82)) {
-        imagedestroy($imagen);
-
-        throw new RuntimeException(
-            'No se ha podido convertir una fotografía a WebP.'
-        );
-    }
-
-    imagedestroy($imagen);
 
     $rutasCreadas[] = $rutaAbsoluta;
 
-    return 'uploads/viviendas/'
-        . $idVivienda
-        . '/'
-        . $nombreArchivo;
+    return $ruta;
 };
 
 // Preparar consultas.
@@ -274,6 +250,8 @@ try {
 
             $indiceImagen = ($indice * 2 + $i) % count($imagenes);
 
+            $ruta = null;
+
             try {
 
                 $ruta = $guardarImagenWebp(
@@ -292,6 +270,29 @@ try {
                 echo "  Fotografía guardada: {$ruta}\n";
 
             } catch (Throwable $e) {
+
+                // Si falla el registro en MySQL, eliminar el archivo creado.
+                if ($ruta !== null) {
+                    $imagenService->eliminarImagen($ruta);
+
+                    $rutaAbsoluta = dirname(__DIR__, 2)
+                        . DIRECTORY_SEPARATOR
+                        . str_replace(
+                            '/',
+                            DIRECTORY_SEPARATOR,
+                            $ruta
+                        );
+
+                    $indiceRuta = array_search(
+                        $rutaAbsoluta,
+                        $rutasCreadas,
+                        true
+                    );
+
+                    if ($indiceRuta !== false) {
+                        unset($rutasCreadas[$indiceRuta]);
+                    }
+                }
 
                 echo "  AVISO: Fotografía omitida.\n";
                 echo "  Motivo: {$e->getMessage()}\n";
