@@ -1,6 +1,5 @@
 
 <?php
-
 /**
  * Vista del detalle de una vivienda de HABITATE.
  *
@@ -10,6 +9,7 @@
  * @var bool $esPropietario
  * @var bool $potGestionar
  * @var array|null $usuariAutenticat
+ * @var array $fotografiasVivienda
  */
 
 require_once __DIR__ . '/../config/app.php';
@@ -44,6 +44,21 @@ $referencia = str_pad(
     STR_PAD_LEFT
 );
 
+// Evitamos errores si no hay fotografías.
+$fotografiasVivienda = $fotografiasVivienda ?? [];
+
+// Preparamos las rutas de las fotografías.
+$rutasFotografias = [];
+
+foreach ($fotografiasVivienda as $fotografia) {
+    if (!empty($fotografia['ruta'])) {
+        $rutasFotografias[] = BASE_PATH . ltrim(
+            $fotografia['ruta'],
+            '/'
+        );
+    }
+}
+
 ?>
 
 <!DOCTYPE html>
@@ -63,7 +78,7 @@ $referencia = str_pad(
     <link rel="stylesheet" href="<?= BASE_PATH ?>css/global.css">
     <link rel="stylesheet" href="<?= BASE_PATH ?>css/viviendas.css">
 
-    <!-- ESTILOS DE LA NAVEGACIÓN DEL DETALLE -->
+    <!-- ESTILOS DE LA NAVEGACIÓN Y GALERÍA -->
     <style>
         .property-detail-navigation {
             margin-bottom: 35px;
@@ -120,7 +135,77 @@ $referencia = str_pad(
             outline-offset: 4px;
         }
 
-        @media (max-width: 480px) {
+        /* GALERÍA DE FOTOGRAFÍAS */
+
+        .property-detail-gallery {
+            width: 100%;
+            background: #EAE7DF;
+        }
+
+        .property-detail-main-image {
+            width: 100%;
+            height: 440px;
+            overflow: hidden;
+        }
+
+        .property-detail-main-image img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .property-detail-thumbnails {
+            display: flex;
+            gap: 12px;
+            padding: 16px;
+            overflow-x: auto;
+            background: #FFFFFF;
+        }
+
+        .property-detail-thumbnail {
+            flex: 0 0 100px;
+            height: 75px;
+            padding: 0;
+            overflow: hidden;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        .property-detail-thumbnail img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .property-detail-thumbnail.active {
+            border-color: #203B3B;
+        }
+
+        .property-detail-thumbnail:hover {
+            border-color: #C49A55;
+        }
+
+        .property-detail-thumbnail:focus-visible {
+            outline: 3px solid #C49A55;
+            outline-offset: 3px;
+        }
+
+        .property-detail-placeholder {
+            display: flex;
+            min-height: 288px;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            padding: 32px;
+            background: #EAE7DF;
+        }
+
+        @media (max-width: 600px) {
             .property-detail-navigation {
                 margin-bottom: 25px;
             }
@@ -128,6 +213,15 @@ $referencia = str_pad(
             .back-to-catalog {
                 font-size: 13px;
                 padding: 9px 14px;
+            }
+
+            .property-detail-main-image {
+                height: 280px;
+            }
+
+            .property-detail-thumbnail {
+                flex-basis: 80px;
+                height: 65px;
             }
         }
     </style>
@@ -198,33 +292,96 @@ $referencia = str_pad(
             <article
                 class="mx-auto mt-10 w-full max-w-4xl overflow-hidden rounded-xl border border-[#D8D2C6] bg-white shadow-sm">
 
-                <!-- IMAGEN -->
-                <div
-                    class="flex min-h-72 flex-col items-center justify-center gap-4 bg-[#EAE7DF] p-8"
-                    role="img"
-                    aria-label="Imagen de la vivienda no disponible en esta demostración">
+                <!-- GALERÍA DE FOTOGRAFÍAS -->
+                <?php if (!empty($rutasFotografias)): ?>
 
-                    <svg
-                        viewBox="0 0 64 64"
-                        class="h-20 w-20 fill-none stroke-[#203B3B]"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true">
+                    <section
+                        class="property-detail-gallery"
+                        aria-label="Fotografías de la vivienda">
 
-                        <path d="M8 29 L32 9 L56 29"></path>
-                        <path d="M14 26 V55 H50 V26"></path>
-                        <path d="M26 55 V38 H38 V55"></path>
-                        <path d="M22 29 H25"></path>
-                        <path d="M39 29 H42"></path>
+                        <!-- IMAGEN PRINCIPAL -->
+                        <div class="property-detail-main-image">
 
-                    </svg>
+                            <img
+                                id="imagen-principal"
+                                src="<?= htmlspecialchars(
+                                    $rutasFotografias[0],
+                                    ENT_QUOTES,
+                                    'UTF-8'
+                                ) ?>"
+                                alt="Fotografía principal de <?= $direccion ?>"
+                                loading="eager">
 
-                    <p class="text-sm text-[#555]">
-                        Imagen no disponible
-                    </p>
+                        </div>
 
-                </div>
+                        <!-- MINIATURAS -->
+                        <?php if (count($rutasFotografias) > 1): ?>
+
+                            <div class="property-detail-thumbnails">
+
+                                <?php foreach ($rutasFotografias as $indice => $rutaFoto): ?>
+
+                                    <button
+                                        type="button"
+                                        class="property-detail-thumbnail <?= $indice === 0 ? 'active' : '' ?>"
+                                        data-image="<?= htmlspecialchars(
+                                            $rutaFoto,
+                                            ENT_QUOTES,
+                                            'UTF-8'
+                                        ) ?>"
+                                        aria-label="Mostrar fotografía <?= $indice + 1 ?>"
+                                        aria-pressed="<?= $indice === 0 ? 'true' : 'false' ?>">
+
+                                        <img
+                                            src="<?= htmlspecialchars(
+                                                $rutaFoto,
+                                                ENT_QUOTES,
+                                                'UTF-8'
+                                            ) ?>"
+                                            alt="Fotografía <?= $indice + 1 ?> de la vivienda"
+                                            loading="lazy">
+
+                                    </button>
+
+                                <?php endforeach; ?>
+
+                            </div>
+
+                        <?php endif; ?>
+
+                    </section>
+
+                <?php else: ?>
+
+                    <!-- IMAGEN PLACEHOLDER SI NO HAY FOTOGRAFÍAS -->
+                    <div
+                        class="property-detail-placeholder"
+                        role="img"
+                        aria-label="Imagen de la vivienda no disponible">
+
+                        <svg
+                            viewBox="0 0 64 64"
+                            class="h-20 w-20 fill-none stroke-[#203B3B]"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true">
+
+                            <path d="M8 29 L32 9 L56 29"></path>
+                            <path d="M14 26 V55 H50 V26"></path>
+                            <path d="M26 55 V38 H38 V55"></path>
+                            <path d="M22 29 H25"></path>
+                            <path d="M39 29 H42"></path>
+
+                        </svg>
+
+                        <p class="text-sm text-[#555]">
+                            Imagen no disponible
+                        </p>
+
+                    </div>
+
+                <?php endif; ?>
 
                 <!-- INFORMACIÓN -->
                 <div class="space-y-8 p-6 sm:p-10">
@@ -396,7 +553,48 @@ $referencia = str_pad(
 
     </div>
 
+    <!-- JAVASCRIPT -->
     <script src="<?= BASE_PATH ?>js/viviendas/menu-dropdown.js" defer></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+
+            const imagenPrincipal = document.getElementById('imagen-principal');
+
+            const miniaturas = document.querySelectorAll(
+                '.property-detail-thumbnail'
+            );
+
+            if (!imagenPrincipal || miniaturas.length === 0) {
+                return;
+            }
+
+            miniaturas.forEach(function (miniatura) {
+
+                miniatura.addEventListener('click', function () {
+
+                    const nuevaImagen = miniatura.dataset.image;
+
+                    if (!nuevaImagen) {
+                        return;
+                    }
+
+                    imagenPrincipal.src = nuevaImagen;
+
+                    miniaturas.forEach(function (elemento) {
+                        elemento.classList.remove('active');
+                        elemento.setAttribute('aria-pressed', 'false');
+                    });
+
+                    miniatura.classList.add('active');
+                    miniatura.setAttribute('aria-pressed', 'true');
+
+                });
+
+            });
+
+        });
+    </script>
 
 </body>
 

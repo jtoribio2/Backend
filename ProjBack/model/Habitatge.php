@@ -205,4 +205,85 @@ class Habitatge
 
         return $consulta->fetchAll();
     }
+
+    /**
+     * Guarda la ruta de una fotografía asociada a un habitatge.
+     */
+    public function insertarFoto(
+        int $habitatgeId,
+        string $ruta
+    ): bool {
+        $sql = "INSERT INTO habitatge_fotos
+                (habitatge_id, ruta)
+                VALUES (:habitatge_id, :ruta)";
+
+        $consulta = $this->conexion->prepare($sql);
+
+        return $consulta->execute([
+            'habitatge_id' => $habitatgeId,
+            'ruta' => $ruta
+        ]);
+    }
+
+    /**
+     * Consulta todas las fotografías de un habitatge.
+     */
+    public function consultarFotos(int $habitatgeId): array
+    {
+        $sql = "SELECT id, habitatge_id, ruta, data_pujada
+                FROM habitatge_fotos
+                WHERE habitatge_id = :habitatge_id
+                ORDER BY id ASC";
+
+        $consulta = $this->conexion->prepare($sql);
+
+        $consulta->execute([
+            'habitatge_id' => $habitatgeId
+        ]);
+
+        return $consulta->fetchAll();
+    }
+
+    /**
+     * Consulta una fotografía por su ID y vivienda.
+     */
+    public function consultarFotoPorId(
+        int $fotoId,
+        int $habitatgeId
+    ): array|false {
+        $sql = "SELECT id, habitatge_id, ruta
+                FROM habitatge_fotos
+                WHERE id = :id
+                AND habitatge_id = :habitatge_id";
+
+        $consulta = $this->conexion->prepare($sql);
+
+        $consulta->execute([
+            'id' => $fotoId,
+            'habitatge_id' => $habitatgeId
+        ]);
+
+        return $consulta->fetch();
+    }
+
+    /**
+     * Elimina el registro de una fotografía.
+     */
+    public function eliminarFoto(
+        int $fotoId,
+        int $habitatgeId
+    ): bool {
+        $sql = "DELETE FROM habitatge_fotos
+                WHERE id = :id
+                AND habitatge_id = :habitatge_id";
+
+        $consulta = $this->conexion->prepare($sql);
+
+        $consulta->execute([
+            'id' => $fotoId,
+            'habitatge_id' => $habitatgeId
+        ]);
+
+        return $consulta->rowCount() > 0;
+    }
 }

@@ -4,8 +4,8 @@
 /**
  * Controlador del detalle de una vivienda.
  *
- * Recupera una vivienda por su identificador
- * y prepara los datos para mostrar su información.
+ * Recupera una vivienda por su identificador y prepara
+ * sus datos y fotografías para mostrarlos.
  */
 
 // Configuración y conexión.
@@ -44,6 +44,11 @@ if (!$vivienda) {
     require __DIR__ . '/../errors/404.php';
     exit;
 }
+
+// Recuperamos todas las fotografías de la vivienda.
+$fotografiasVivienda = $modelHabitatge->consultarFotos(
+    (int) $idVivienda
+);
 
 // Comprobamos los permisos del usuario.
 $esAdmin = isset($usuariAutenticat)

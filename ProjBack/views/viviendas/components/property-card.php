@@ -17,6 +17,12 @@ $esPropietario = $dniActual !== null
 $potGestionar = $esAdmin || $esPropietario;
 
 $urlDetalle = BASE_PATH . 'vivienda.php?id=' . (int) $vivienda['id'];
+
+$tieneFotografia = !empty($vivienda['fotografias'][0]['ruta']);
+
+$urlFotografia = $tieneFotografia
+    ? BASE_PATH . ltrim($vivienda['fotografias'][0]['ruta'], '/')
+    : null;
 ?>
 
 <article
@@ -37,7 +43,9 @@ $urlDetalle = BASE_PATH . 'vivienda.php?id=' . (int) $vivienda['id'];
     <div
         class="property-image"
         role="img"
-        aria-label="Imagen de la vivienda no disponible en esta demostración">
+        aria-label="<?= $tieneFotografia
+            ? 'Fotografía de la vivienda'
+            : 'Imagen de la vivienda no disponible' ?>">
 
         <span class="property-reference">
             REF. #<?= str_pad($vivienda['id'], 3, '0', STR_PAD_LEFT) ?>
@@ -47,17 +55,29 @@ $urlDetalle = BASE_PATH . 'vivienda.php?id=' . (int) $vivienda['id'];
             Disponible
         </span>
 
-        <div class="image-placeholder" aria-hidden="true">
-            <svg viewBox="0 0 64 64">
-                <path d="M8 29 L32 9 L56 29"></path>
-                <path d="M14 26 V55 H50 V26"></path>
-                <path d="M26 55 V38 H38 V55"></path>
-                <path d="M22 29 H25"></path>
-                <path d="M39 29 H42"></path>
-            </svg>
+        <?php if ($tieneFotografia): ?>
 
-            <span>Imagen no disponible</span>
-        </div>
+            <img
+                src="<?= htmlspecialchars($urlFotografia, ENT_QUOTES, 'UTF-8') ?>"
+                alt="Fotografía de la vivienda"
+                loading="lazy"
+                style="width: 100%; height: 100%; object-fit: cover;">
+
+        <?php else: ?>
+
+            <div class="image-placeholder" aria-hidden="true">
+                <svg viewBox="0 0 64 64">
+                    <path d="M8 29 L32 9 L56 29"></path>
+                    <path d="M14 26 V55 H50 V26"></path>
+                    <path d="M26 55 V38 H38 V55"></path>
+                    <path d="M22 29 H25"></path>
+                    <path d="M39 29 H42"></path>
+                </svg>
+
+                <span>Imagen no disponible</span>
+            </div>
+
+        <?php endif; ?>
 
     </div>
 

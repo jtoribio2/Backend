@@ -1,19 +1,22 @@
 
 <?php
 /**
- * Component: formulari de creació i modificació d'habitatges.
+ * Component: formulario de creación y modificación de viviendas.
  *
- * Variables rebudes:
+ * Variables recibidas:
  * @var bool $potCrear
  * @var bool $mostrarFormulario
  * @var array $errorsVivienda
  * @var array $datosVivienda
+ * @var array $fotografiasVivienda
  */
 
 $idVivienda = $datosVivienda['id'] ?? null;
 $esEdicion = !empty($idVivienda);
 
 $accionFormulario = $esEdicion ? 'modificar' : 'crear';
+
+$fotografiasVivienda = $fotografiasVivienda ?? [];
 ?>
 
 <?php if ($mostrarFormulario ?? $potCrear): ?>
@@ -67,7 +70,11 @@ $accionFormulario = $esEdicion ? 'modificar' : 'crear';
             <?php endif; ?>
 
             <!-- FORMULARIO -->
-            <form method="POST" action="viviendas.php" class="property-form">
+            <form
+                method="POST"
+                action="viviendas.php"
+                class="property-form"
+                enctype="multipart/form-data">
 
                 <input
                     type="hidden"
@@ -146,6 +153,89 @@ $accionFormulario = $esEdicion ? 'modificar' : 'crear';
                         </div>
                     </div>
 
+                    <!-- FOTOGRAFÍAS EXISTENTES -->
+                    <?php if ($esEdicion && !empty($fotografiasVivienda)): ?>
+
+                        <div class="form-group">
+
+                            <label>
+                                Fotografías actuales
+                            </label>
+
+                            <p>
+                                Selecciona las fotografías que quieras eliminar.
+                            </p>
+
+                            <div class="fotos-preview fotos-actuales">
+
+                                <?php foreach ($fotografiasVivienda as $fotografia): ?>
+
+                                    <?php
+                                    $rutaFoto = ltrim($fotografia['ruta'], '/');
+                                    ?>
+
+                                    <div class="foto-item">
+
+                                        <img
+                                            src="<?= htmlspecialchars(
+                                                './' . $rutaFoto,
+                                                ENT_QUOTES,
+                                                'UTF-8'
+                                            ) ?>"
+                                            alt="Fotografía de la vivienda"
+                                            loading="lazy">
+
+                                        <label class="foto-delete-option">
+
+                                            <input
+                                                type="checkbox"
+                                                name="eliminar_fotos[]"
+                                                value="<?= (int) $fotografia['id'] ?>">
+
+                                            Eliminar fotografía
+
+                                        </label>
+
+                                    </div>
+
+                                <?php endforeach; ?>
+
+                            </div>
+
+                        </div>
+
+                    <?php endif; ?>
+
+                    <!-- NUEVAS FOTOGRAFÍAS -->
+                    <div class="form-group">
+
+                        <label for="fotos">
+                            <?= $esEdicion
+                                ? 'Añadir nuevas fotografías'
+                                : 'Fotografías de la vivienda' ?>
+                        </label>
+
+                        <input
+                            type="file"
+                            id="fotos"
+                            name="fotos[]"
+                            accept="image/*"
+                            multiple>
+
+                        <p>
+                            Puedes seleccionar varias imágenes.
+                            Se convertirán automáticamente a WebP.
+                            Tamaño máximo: 8 MB por imagen.
+                        </p>
+
+                        <div
+                            id="fotos-preview"
+                            class="fotos-preview"
+                            aria-live="polite">
+                        </div>
+
+                    </div>
+
                 </div>
 
                 <!-- ACCIONES -->
@@ -156,11 +246,13 @@ $accionFormulario = $esEdicion ? 'modificar' : 'crear';
                     </a>
 
                     <button type="submit" class="property-form-submit">
+
                         <svg viewBox="0 0 24 24" aria-hidden="true">
                             <path d="m5 12 4 4L19 6"></path>
                         </svg>
 
                         <?= $esEdicion ? 'Guardar cambios' : 'Publicar vivienda' ?>
+
                     </button>
 
                 </div>
@@ -170,5 +262,56 @@ $accionFormulario = $esEdicion ? 'modificar' : 'crear';
         </section>
 
     </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+
+            const inputFotos = document.getElementById('fotos');
+            const contenedor = document.getElementById('fotos-preview');
+
+            if (!inputFotos || !contenedor) {
+                return;
+            }
+
+            let urlsTemporales = [];
+
+            inputFotos.addEventListener('change', function () {
+
+                urlsTemporales.forEach(function (url) {
+                    URL.revokeObjectURL(url);
+                });
+
+                urlsTemporales = [];
+                contenedor.replaceChildren();
+
+                Array.from(inputFotos.files).forEach(function (archivo) {
+
+                    if (!archivo.type.startsWith('image/')) {
+                        return;
+                    }
+
+                    const elemento = document.createElement('div');
+                    elemento.className = 'foto-item';
+
+                    const imagen = document.createElement('img');
+                    imagen.alt = archivo.name;
+                    imagen.loading = 'lazy';
+
+                    const url = URL.createObjectURL(archivo);
+                    urlsTemporales.push(url);
+
+                    imagen.src = url;
+
+                    const nombre = document.createElement('p');
+                    nombre.textContent = archivo.name;
+
+                    elemento.appendChild(imagen);
+                    elemento.appendChild(nombre);
+
+                    contenedor.appendChild(elemento);
+                });
+            });
+        });
+    </script>
 
 <?php endif; ?>
