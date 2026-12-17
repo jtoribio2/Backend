@@ -11,16 +11,20 @@
 
 $dniActual = $usuariAutenticat['dni'] ?? null;
 
-$esPropietari = $dniActual !== null
+$esPropietario = $dniActual !== null
     && strtoupper(trim($dniActual)) === strtoupper(trim($vivienda['dni_propietari']));
 
-$potGestionar = $esAdmin || $esPropietari;
+$potGestionar = $esAdmin || $esPropietario;
+
+$urlDetalle = BASE_PATH . 'vivienda.php?id=' . (int) $vivienda['id'];
 ?>
 
 <article
     class="property-card"
     tabindex="0"
-    aria-label="Vivienda: <?= htmlspecialchars($vivienda['direccion'], ENT_QUOTES, 'UTF-8') ?>"
+    role="link"
+    aria-label="Ver detalles de la vivienda: <?= htmlspecialchars($vivienda['direccion'], ENT_QUOTES, 'UTF-8') ?>"
+    data-url="<?= htmlspecialchars($urlDetalle, ENT_QUOTES, 'UTF-8') ?>"
     data-search="<?= htmlspecialchars(
         $vivienda['direccion'] . ' ' .
         $vivienda['descripcio'] . ' ' .
@@ -29,7 +33,10 @@ $potGestionar = $esAdmin || $esPropietari;
         'UTF-8'
     ) ?>">
 
-    <div class="property-image" role="img"
+    <!-- IMAGEN -->
+    <div
+        class="property-image"
+        role="img"
         aria-label="Imagen de la vivienda no disponible en esta demostración">
 
         <span class="property-reference">
@@ -54,6 +61,7 @@ $potGestionar = $esAdmin || $esPropietari;
 
     </div>
 
+    <!-- INFORMACIÓN -->
     <div class="property-content">
 
         <p class="property-location-label">Dirección</p>
@@ -68,14 +76,18 @@ $potGestionar = $esAdmin || $esPropietari;
             <?= htmlspecialchars($vivienda['descripcio'], ENT_QUOTES, 'UTF-8') ?>
         </p>
 
+        <!-- PRECIO -->
         <div class="property-price">
             <span class="price-label">Precio de venta</span>
 
             <span class="price-value">
-                <?= number_format($vivienda['preu'], 0, ',', '.') ?> €
+                <?= $vivienda['preu'] !== null
+                    ? number_format((float) $vivienda['preu'], 0, ',', '.') . ' €'
+                    : 'Precio no disponible' ?>
             </span>
         </div>
 
+        <!-- PROPIETARIO -->
         <div class="property-owner">
             <span class="owner-label">DNI propietario</span>
 
@@ -84,12 +96,13 @@ $potGestionar = $esAdmin || $esPropietari;
             </span>
         </div>
 
+        <!-- ACCIONES -->
         <?php if ($potGestionar): ?>
 
             <div class="property-actions">
 
                 <!-- EDITAR -->
-                <form method="GET" action="viviendas.php">
+                <form method="GET" action="<?= BASE_PATH ?>viviendas.php">
                     <input
                         type="hidden"
                         name="editar"
@@ -107,7 +120,7 @@ $potGestionar = $esAdmin || $esPropietari;
                 <!-- ELIMINAR -->
                 <form
                     method="POST"
-                    action="viviendas.php"
+                    action="<?= BASE_PATH ?>viviendas.php"
                     onsubmit="return confirm('¿Estás seguro de que quieres eliminar esta vivienda?');">
 
                     <input type="hidden" name="accion" value="eliminar">

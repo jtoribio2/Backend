@@ -1,4 +1,3 @@
-
 <?php
 
 /**
@@ -122,6 +121,7 @@
 
     <!-- BUSCADOR DINÁMICO -->
     <script src="./js/viviendas/search.js" defer></script>
+    <script src="<?= BASE_PATH ?>js/viviendas/property-card.js" defer></script>
 
 </body>
 
