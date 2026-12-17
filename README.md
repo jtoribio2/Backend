@@ -581,3 +581,153 @@ Se ha priorizado la seguridad en la autenticación, el almacenamiento de contras
 La estructura permite añadir nuevas funcionalidades sin tener que modificar toda la aplicación y facilita la reutilización de componentes.
 
 El proyecto se ha desarrollado con fines académicos y de aprendizaje, aplicando conceptos de backend, bases de datos, autenticación, autorización, seguridad y desarrollo web.
+
+## 11. Carga de datos de demostración (Seed)
+
+El proyecto HABITATE incorpora un sistema de Seed que permite rellenar automáticamente la base de datos con información ficticia para disponer de una versión de demostración de la aplicación.
+
+El Seed crea usuarios, viviendas y fotografías, sin necesidad de introducir manualmente los registros en la base de datos.
+
+### 11.1. Estructura de los archivos
+
+Los archivos del Seed se encuentran organizados de la siguiente manera:
+
+```text
+ProjBack/
+├── database/
+│   └── seeds/
+│       ├── seed.php
+│       ├── usuarios.seed.php
+│       └── habitatges.seed.php
+│
+└── uploads/
+    └── viviendas/
+```
+
+Cada archivo tiene una responsabilidad:
+
+- `seed.php`: archivo principal que controla la ejecución de los diferentes Seeds.
+- `usuarios.seed.php`: crea los usuarios de demostración.
+- `habitatges.seed.php`: crea las viviendas y descarga sus fotografías.
+
+### 11.2. Datos que se generan
+
+Al ejecutar el Seed se crean:
+
+- 1 administrador de demostración.
+- 3 usuarios normales.
+- 30 viviendas ficticias.
+- Hasta 60 fotografías de viviendas.
+
+Las viviendas se distribuyen entre los tres usuarios normales, de manera que cada usuario dispone de anuncios propios.
+
+### 11.3. Fotografías de demostración
+
+Las fotografías se descargan directamente desde URLs externas de Pexels, sin necesidad de almacenar previamente los archivos originales dentro del proyecto.
+
+El proceso realiza las siguientes operaciones:
+
+1. Descarga las fotografías mediante cURL.
+2. Comprueba que los archivos descargados sean imágenes válidas.
+3. Procesa las imágenes mediante la extensión GD.
+4. Convierte las fotografías al formato WebP.
+5. Guarda los archivos dentro de `uploads/viviendas/{id}/`.
+6. Registra las rutas relativas en la tabla `habitatge_fotos`.
+
+Si alguna descarga falla o el archivo no es una imagen válida, se omite esa fotografía y el proceso continúa con las siguientes.
+
+Por tanto, el número final de fotografías puede ser inferior a 60 si alguna URL externa deja de estar disponible.
+
+### 11.4. Requisitos para ejecutar el Seed
+
+Antes de ejecutar el proceso es necesario comprobar que:
+
+- Apache y MySQL están disponibles.
+- La base de datos `pr2_jtp` está creada y configurada.
+- El archivo `.env` contiene los datos de conexión correctos.
+- Las dependencias de Composer están instaladas.
+- PHP tiene habilitadas las extensiones cURL y GD.
+- GD dispone de soporte para WebP.
+- El usuario de MySQL tiene permisos para insertar registros.
+
+### 11.5. Cómo ejecutar el Seed
+
+El Seed se ejecuta desde la terminal de Windows, utilizando la carpeta raíz del proyecto.
+
+**Ruta del proyecto:**
+
+```text
+C:\xampp\htdocs\practiques\bakend\nf1\00Continguts\ProjBack
+```
+
+Primero, abrir una terminal CMD y situarse en dicha carpeta:
+
+```cmd
+cd /d C:\xampp\htdocs\practiques\nf1\00Continguts\ProjBack
+```
+
+Si la ruta real de instalación es la utilizada durante el desarrollo, con el directorio `bakend` incluido, utilizar:
+
+```cmd
+cd /d C:\xampp\htdocs\practiques\bakend\nf1\00Continguts\ProjBack
+```
+
+Una vez dentro de la carpeta raíz del proyecto, ejecutar:
+
+```cmd
+php db/seeds/seed.php
+```
+
+El comando ejecuta el archivo principal, que se encarga de cargar primero los usuarios y después las viviendas y sus fotografías.
+
+El resultado se muestra directamente en la terminal, indicando los registros creados, las fotografías descargadas y las posibles imágenes omitidas.
+
+### 11.6. Credenciales de acceso de demostración
+
+El Seed crea un administrador y tres usuarios normales.
+
+**Administrador**
+
+| Campo | Valor |
+|---|---|
+| Correo electrónico | `admin@habitate-demo.com` |
+| Contraseña | `HabitateDemo2026!` |
+| Rol | `ADMIN` |
+
+**Usuarios normales**
+
+| Usuario | Correo electrónico |
+|---|---|
+| Carlos Martínez | `carlos@habitate-demo.com` |
+| Laura Fernández | `laura@habitate-demo.com` |
+| David Rodríguez | `david@habitate-demo.com` |
+
+Los tres usuarios normales utilizan la misma contraseña:
+
+`HabitateDemo2026!`
+
+Las contraseñas se almacenan en la base de datos mediante `password_hash()` y se verifican durante el inicio de sesión mediante `password_verify()`.
+
+**Importante:** estas credenciales son exclusivamente para demostraciones y pruebas. No deben utilizarse en una instalación pública con información real.
+
+### 11.7. Control de duplicados y ejecución
+
+El archivo principal `seed.php` comprueba si la base de datos ya contiene usuarios o viviendas antes de iniciar la carga.
+
+Si encuentra registros, detiene la ejecución para evitar duplicar información.
+
+Además, utiliza transacciones PDO para mantener la consistencia de las operaciones sobre la base de datos.
+
+Si se produce un error general durante la creación de las viviendas, se ejecuta un rollback y se eliminan los archivos de imagen creados durante esa ejecución.
+
+Para volver a cargar los datos desde cero es necesario vaciar previamente las tablas correspondientes, respetando el orden de las relaciones mediante claves foráneas.
+
+### 11.8. Consideraciones para el despliegue
+
+El Seed está pensado para preparar una instalación de demostración.
+
+En un despliegue real debe ejecutarse de forma controlada y únicamente cuando se quiera generar una base de datos de prueba.
+
+No se recomienda ejecutarlo automáticamente en una base de datos que contenga información real de usuarios o viviendas.
+
+Las fotografías dependen de la disponibilidad de las URLs externas y, por tanto, necesitan conexión a Internet durante la ejecución del Seed.
